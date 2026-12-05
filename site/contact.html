@@ -119,7 +119,12 @@
         <h2 style="font-size:2rem">Décrivez la situation.</h2>
         <p style="color:var(--muted);margin-bottom:28px">Plus le message est concret, plus la réponse est utile. Une échéance, un bailleur, une décision à prendre : c'est suffisant.</p>
         
-<form class="form" data-form action="#" method="post" novalidate>
+<form class="form" data-form action="envoi.php" method="post" novalidate>
+  <input type="hidden" name="lang" value="fr">
+  <div class="hp" aria-hidden="true">
+    <label for="site">Site</label>
+    <input id="site" name="site" type="text" tabindex="-1" autocomplete="off">
+  </div>
   <div class="form-row">
     <div class="field">
       <label for="name">Nom et prénom <span class="req">*</span></label>
@@ -184,6 +189,7 @@
     <input type="checkbox" name="consent" required>
     <span>J'accepte que GoHUB utilise ces informations pour répondre à ma demande, conformément à la <a href="politique-confidentialite.html" style="text-decoration:underline">politique de confidentialité</a>. <span class="req">*</span></span>
   </label>
+  <div class="form__error" role="alert"></div>
   <div class="form__success" role="status">Merci. Votre message est enregistré. Nous revenons vers vous sous deux jours ouvrés.</div>
   <button class="btn btn--primary btn--lg" type="submit" data-label="Envoyer ma demande">Envoyer ma demande <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg></button>
   <p class="field__hint">Réponse sous deux jours ouvrés. Aucune newsletter automatique.</p>

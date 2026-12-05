@@ -1893,3 +1893,19 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   font-weight: 400;
 }
 
+/* Formulaire : pot de miel invisible et message d'erreur */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form__error {
+  display: none;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-left: 3px solid #b3261e;
+  background: rgba(179, 38, 30, .08);
+  color: #7d1d17;
+  font-size: .86rem;
+  line-height: 1.5;
+  border-radius: 6px;
+}
+.form__error.is-visible { display: block; }
+.form__error a { text-decoration: underline; }
+

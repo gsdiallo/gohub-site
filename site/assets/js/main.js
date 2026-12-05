@@ -202,16 +202,64 @@
         return;
       }
       var submit = form.querySelector("[type='submit']");
+      var label = submit ? (submit.getAttribute("data-label") || "Envoyer") : "";
+      var failure = form.querySelector(".form__error");
+      var endpoint = form.getAttribute("action") || "";
+      if (failure) { failure.classList.remove("is-visible"); }
       if (submit) { submit.disabled = true; submit.textContent = "Envoi en cours…"; }
-      window.setTimeout(function () {
-        form.reset();
-        if (submit) { submit.disabled = false; submit.textContent = submit.getAttribute("data-label") || "Envoyer"; }
-        if (success) {
-          success.classList.add("is-visible");
-          success.setAttribute("tabindex", "-1");
-          success.focus();
+
+      function rearm() {
+        if (submit) { submit.disabled = false; submit.textContent = label; }
+      }
+
+      function showError(message, mailto) {
+        if (failure) {
+          failure.innerHTML = "";
+          var texte = doc.createTextNode(message + " ");
+          failure.appendChild(texte);
+          if (mailto) {
+            var lien = doc.createElement("a");
+            lien.href = mailto;
+            lien.textContent = "Écrire directement à contact@gohub.com";
+            failure.appendChild(lien);
+          }
+          failure.classList.add("is-visible");
+          failure.setAttribute("tabindex", "-1");
+          failure.focus();
         }
-      }, 650);
+        rearm();
+      }
+
+      if (!endpoint || endpoint === "#") {
+        // formulaire non relié : on n'invente pas d'envoi
+        showError("L'envoi automatique n'est pas encore actif sur cette version.");
+        return;
+      }
+
+      var donnees = new FormData(form);
+      fetch(endpoint, { method: "POST", body: donnees, headers: { "Accept": "application/json" } })
+        .then(function (reponse) {
+          return reponse.json().catch(function () { return { ok: false }; })
+            .then(function (charge) { return { statut: reponse.status, charge: charge }; });
+        })
+        .then(function (res) {
+          if (res.charge && res.charge.ok) {
+            form.reset();
+            if (success) {
+              success.classList.add("is-visible");
+              success.setAttribute("tabindex", "-1");
+              success.focus();
+            }
+            rearm();
+          } else {
+            var message = (res.charge && res.charge.error) || "L'envoi n'a pas abouti.";
+            showError(message, "mailto:contact@gohub.com?subject=" + encodeURIComponent("Demande depuis le site GoHUB"));
+          }
+        })
+        .catch(function () {
+          showError("Envoi impossible depuis cette page.",
+                    "mailto:contact@gohub.com?subject=" + encodeURIComponent("Demande depuis le site GoHUB"));
+        });
     });
   });
 
