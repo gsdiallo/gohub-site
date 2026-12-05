@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="GSD-HUB">
+  <circle cx="24" cy="24" r="16" fill="none" stroke="#0B1F33" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="84 18" transform="rotate(-38 24 24)"/>
+  <path d="M24 24 H36.5" stroke="#0B1F33" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="38.5" cy="24" r="4.4" fill="#C4883C"/>
+  <circle cx="24" cy="24" r="2.4" fill="#0B1F33"/>
+</svg>

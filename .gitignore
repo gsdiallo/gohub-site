@@ -1,0 +1,14 @@
+# Archives et documents de travail (non publiés)
+Archive/
+livrables/
+asset-photo/
+Bio/
+References/
+Document d'orientation/
+
+# Système
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
+desktop.ini
