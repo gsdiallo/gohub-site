@@ -1,4 +1,8 @@
-# Archives et documents de travail (non publiés)
+﻿# Sources du generateur et notes internes : non publiees
+_site-source/
+Documentation/
+
+# Archives et documents de travail
 Archive/
 livrables/
 asset-photo/
@@ -6,7 +10,7 @@ Bio/
 References/
 Document d'orientation/
 
-# Système
+# Systeme
 __pycache__/
 *.pyc
 Thumbs.db
