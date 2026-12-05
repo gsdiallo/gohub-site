@@ -1855,3 +1855,12 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
     linear-gradient(180deg, rgba(11,19,36,.30), rgba(11,19,36,.55));
 }
 
+/* Vignettes du menu : voile bleu nuit, même famille que le hero */
+.nav__promo::after {
+  background:
+    linear-gradient(180deg, rgba(11,19,36,.42) 0%, rgba(11,19,36,.55) 38%, rgba(11,19,36,.82) 72%, rgba(11,19,36,.95) 100%);
+}
+.nav__promo img {
+  filter: saturate(1.02);
+}
+
