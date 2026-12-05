@@ -1847,34 +1847,11 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .lang-switch { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; font-size: .64rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
 .lang-switch:hover { border-color: var(--ochre); color: var(--ochre-deep); }
 
-/* Hero baobab — voile dense sur la colonne de texte, coucher de soleil préservé à droite */
+/* Hero « grain et Afrique » — voile bleu nuit sur image floutée */
 .hero--sunset::before {
   background:
-    radial-gradient(56% 100% at 84% 48%, rgba(15,23,42,.55) 0%, rgba(15,23,42,.16) 58%, rgba(15,23,42,0) 80%),
-    linear-gradient(90deg, rgba(15,23,42,.94) 0%, rgba(15,23,42,.88) 28%, rgba(15,23,42,.52) 46%, rgba(15,23,42,.12) 70%, rgba(15,23,42,0) 100%),
-    linear-gradient(180deg, rgba(15,23,42,.18), rgba(15,23,42,.42));
-}
-
-
-/* Repères du hero (Ce que nous installons · GoHUB) : lisibles sur l'image */
-.hero--sunset .mission-deck__head {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-}
-.hero--sunset .mission-deck__head span {
-  background: rgba(15, 23, 42, .72);
-  color: #F8DEC2;
-  font-weight: 700;
-  padding: .42em .68em;
-  border-radius: 4px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, .35);
-}
-.hero--sunset .mission-deck__head span:last-child {
-  color: #F8DEC2;
-}
-.hero--sunset .mission-deck__foot span {
-  color: rgba(246, 249, 252, .82);
-  text-shadow: 0 1px 12px rgba(15, 23, 42, .9);
+    radial-gradient(58% 100% at 80% 48%, rgba(13,22,40,.42) 0%, rgba(13,22,40,.14) 58%, rgba(13,22,40,0) 80%),
+    linear-gradient(90deg, rgba(11,19,36,.90) 0%, rgba(11,19,36,.80) 32%, rgba(11,19,36,.50) 58%, rgba(11,19,36,.16) 100%),
+    linear-gradient(180deg, rgba(11,19,36,.30), rgba(11,19,36,.55));
 }
 
