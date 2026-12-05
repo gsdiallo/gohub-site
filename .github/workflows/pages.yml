@@ -31,11 +31,6 @@ jobs:
           rm -f _publish/README.md
           touch _publish/.nojekyll
 
-      - name: Configurer GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - name: Téléverser l'artefact
         uses: actions/upload-pages-artifact@v3
         with:
