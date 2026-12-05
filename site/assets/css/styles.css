@@ -1864,3 +1864,18 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   filter: saturate(1.02);
 }
 
+/* Panneau de la liste du hero : cadre arrondi sur fond flouté */
+.hero--sunset .mission-deck.mission-deck--bare {
+  background: rgba(11, 19, 36, .34);
+  border: 1px solid rgba(246, 249, 252, .10);
+  border-radius: 22px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.05);
+  backdrop-filter: blur(18px) saturate(1.05);
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, .65);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero--sunset .mission-deck.mission-deck--bare {
+    background: rgba(11, 19, 36, .62);
+  }
+}
+
