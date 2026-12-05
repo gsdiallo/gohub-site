@@ -1855,3 +1855,26 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
     linear-gradient(180deg, rgba(15,23,42,.18), rgba(15,23,42,.42));
 }
 
+
+/* Repères du hero (Ce que nous installons · GoHUB) : lisibles sur l'image */
+.hero--sunset .mission-deck__head {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.hero--sunset .mission-deck__head span {
+  background: rgba(15, 23, 42, .72);
+  color: #F8DEC2;
+  font-weight: 700;
+  padding: .42em .68em;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .35);
+}
+.hero--sunset .mission-deck__head span:last-child {
+  color: #F8DEC2;
+}
+.hero--sunset .mission-deck__foot span {
+  color: rgba(246, 249, 252, .82);
+  text-shadow: 0 1px 12px rgba(15, 23, 42, .9);
+}
+
