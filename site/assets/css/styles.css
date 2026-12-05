@@ -1879,18 +1879,19 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   }
 }
 
-/* Liste du hero : graisse fine, la hiérarchie passe par la couleur et la flèche */
+/* Liste du hero : Inter 300, hiérarchie par la couleur et la flèche */
 .hero--sunset .mission-list a {
+  font-family: var(--font-sans);
   font-weight: 300;
+  font-size: clamp(1.12rem, 1.65vw, 1.4rem);
   letter-spacing: .005em;
-  font-size: clamp(1.08rem, 1.65vw, 1.4rem);
+}
+.hero--sunset .mission-list li:not(.is-active) a {
+  color: rgba(246, 249, 252, .45);
 }
 .hero--sunset .mission-list li.is-active a {
   font-weight: 400;
   color: var(--sand);
-}
-.hero--sunset .mission-list li:hover a {
-  font-weight: 400;
 }
 
 /* Formulaire : pot de miel invisible et message d'erreur */
