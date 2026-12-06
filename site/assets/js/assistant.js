@@ -57,6 +57,29 @@
   function norm(s) {
     return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+ ]/g, " ").replace(/\s+/g, " ").trim();
   }
+  var STOP = ("le la les un une des du de d au aux a et ou ou en dans sur pour par avec sans sous vers chez est sont etre " +
+    "que qui quoi dont ou quand comment pourquoi plus moins tres bien tout tous toute toutes ce cet cette ces son sa ses leur leurs " +
+    "je tu il elle on nous vous ils elles me te se mon ma mes ton ta tes notre votre nos vos y ne pas ni si aussi mais donc car " +
+    "the a an of and or to in on for with without from by is are be been do does did what who whom whose which when where why how " +
+    "my your our their this that these those it its i you he she we they me them can could would should will shall may might " +
+    "fait faire partie genre sorte truc chose svp merci bonjour pouvez pourriez peut veux voudrais savoir dire dites expliquer exister existe " +
+    "dans quoi quel quelle quels quelles combien ou pourquoi comment vos votre notre nos mon ma mes ton ta tes").split(" ");
+  var STOP_SET = {};
+  STOP.forEach(function (m) { if (m) STOP_SET[m] = 1; });
+  function stem(m) {
+    if (m.length <= 3) return m;
+    var s = m
+      .replace(/(aux|eaux)$/, "au")
+      .replace(/(issements|issement)$/, "is")
+      .replace(/(ations|ation|ements|ement)$/, "e")
+      .replace(/(iques|ique)$/, "iq")
+      .replace(/(ies|ie)$/, "i")
+      .replace(/(aient|ais|ait|ions|ons|iez|ez|er|ant|ent|ir|it|is|ée|és|es|s)$/, "");
+    return s.length >= 3 ? s : m;
+  }
+  function tokens(s) {
+    return norm(s).split(" ").filter(function (m) { return m && m.length > 1 && !STOP_SET[m]; }).map(stem);
+  }
   function rootLink(path) {
     return new URL(path, ROOT).href;
   }
@@ -329,6 +352,217 @@
     return bestScore >= 2 ? best : null;
   }
 
+  /* ---- Base de connaissances (chargee au premier usage) ------------------ */
+  var KB_READY = false;
+  function loadKB(done) {
+    if (KB_READY) { if (done) done(); return; }
+    KB_READY = true;
+    var s = document.createElement("script");
+    s.src = new URL("assets/js/assistant-kb.js?v=6.8", ROOT).href;
+    s.async = true;
+    s.onload = function () { buildIndex(); if (done) done(); };
+    s.onerror = function () { buildIndex(); if (done) done(); };
+    document.head.appendChild(s);
+  }
+
+  var INDEX = [];
+  var DF = {};
+  function buildIndex() {
+    INDEX = [];
+    var base = (window.GOHUB_KB || []).map(function (e) {
+      return {
+        id: e.id,
+        title: e.t,
+        text: e.x,
+        links: (e.l || []).map(function (paire) { return [paire[0], paire[1]]; }),
+        weight: e.w || 1,
+        keys: (e.k || []).map(function (k) { return tokens(k); }).reduce(function (a, b) { return a.concat(b); }, []),
+        anchors: (e.a || []).map(function (k) { return tokens(k); }).reduce(function (a, b) { return a.concat(b); }, [])
+      };
+    });
+    FAQ.forEach(function (e) {
+      var liens = (e.links && e.links[LANG]) || [];
+      base.push({
+        id: e.id,
+        title: e.kw[0],
+        text: e.a[LANG],
+        links: liens.map(function (paire) { return [paire[0], paire[1]]; }),
+        weight: 2,
+        keys: e.kw.map(function (k) { return tokens(k); }).reduce(function (a, b) { return a.concat(b); }, [])
+      });
+    });
+    INDEX = base;
+    DF = {};
+    INDEX.forEach(function (e) {
+      var vus = {};
+      (e.keys || []).concat(tokens(e.title || ""), tokens(e.text || "")).forEach(function (m) {
+        if (!vus[m]) { vus[m] = 1; DF[m] = (DF[m] || 0) + 1; }
+      });
+    });
+    INDEX.forEach(function (e) {
+      e.body = tokens(e.text || "");
+      e.titleTokens = tokens(e.title || "");
+    });
+  }
+
+  function idf(m) {
+    var n = INDEX.length || 1;
+    var df = DF[m] || 0;
+    return Math.log(1 + n / (1 + df));
+  }
+  function scoreEntry(e, qTokens) {
+    var touches = 0;
+    var score = 0;
+    qTokens.forEach(function (m) {
+      var touche = 0;
+      if (e.anchors && e.anchors.indexOf(m) !== -1) touche = 7;
+      else if (e.titleTokens.indexOf(m) !== -1) touche = 4.5;
+      else if (e.keys.indexOf(m) !== -1) touche = 4;
+      else if (e.body.indexOf(m) !== -1) touche = 1;
+      else if (m.length >= 4) {
+        var prefixe = m.slice(0, Math.min(4, m.length));
+        if (e.titleTokens.some(function (x) { return x.indexOf(prefixe) === 0; })) touche = 2.6;
+        else if (e.keys.some(function (x) { return x.indexOf(prefixe) === 0; })) touche = 2.2;
+        else if (e.body.some(function (x) { return x.indexOf(prefixe) === 0; })) touche = 0.5;
+      }
+      if (touche > 0) touches += 1;
+      var generique = (DF[m] || 0) > (INDEX.length * 0.28);
+      score += touche * idf(m) * (generique ? 0.18 : 1);
+    });
+    return { s: score * (e.weight || 1), n: touches };
+  }
+
+  /* Routage par intention : une regle explicite par sujet frequent.
+     Les motifs sont ecrits sans accent (le texte est normalise avant le test),
+     l'ordre va du plus precis au plus general. */
+  var ROUTES = [
+    [/preparer|preparer avant|avant le rendez|a apporter|que dois-je/, ["reunion-diagnostic"]],
+    [/combien de temps|delai|duree|quand (aurai|repond)|sous combien|rapidite/, ["delais"]],
+    [/\bprix\b|tarif|\bcoute\b|combien (ca )?coute|honoraire|devis|budget|\bcher\b|factur|montant/, ["prix", "facture-devis"]],
+    [/paiement|payer|reglement|mobile money|orange money|\bwave\b|virement|facture/, ["paiement"]],
+    [/\bpays\b|\bzone|gambie|guinee|senegal|dakar|ou (etes|vous etes|situes|travaillez)|afrique de l.ouest|deplacement|sur site/, ["zone"]],
+    [/reorganisation|fusion|scission|transfert de siege|\bsiege\b/, ["reorganisation"]],
+    [/pilote|dirige la mission|responsable de (la )?mission|qui (s occupe|suit)/, ["equipe"]],
+    [/cockpit/, ["cockpit"]],
+    [/equipe|associes|fondateur|gorgui|\bawa\b|\bpapa\b|ndeye|\bprofils\b|combien de personnes/, ["equipe"]],
+    [/suivi|evaluation|indicateur|tableau de bord|\bkpi\b|monitoring/, ["suivi"]],
+    [/ressources humaines|\brh\b|recrutement|organigramme|fichier de poste/, ["rh"]],
+    [/manuel|procedures/, ["manuel"]],
+    [/renforcement|formation|capacites/, ["renforcement"]],
+    [/gestion de projet|chef de projet|planning|jalons/, ["projet"]],
+    [/contact|telephone|numero|appeler|\bmail|email|adresse|joindre|whatsapp|rendez-vous/, ["contact"]],
+    [/diagnostic|premier (rendez|contact)|\bessai\b|gratuit/, ["diagnostic"]],
+    [/commencer|demarrer|premier pas|comment (on )?(fait|travaille|demarre)|processus|etapes/, ["demarrage"]],
+    [/livrable|concret|qu.est-ce qu.on (recoit|obtient)|documents?/, ["livrables"]],
+    [/reference|clients?|realisation|temoignage|cas client|ils nous ont fait confiance/, ["references"]],
+    [/\bsecteurs?\b|\bong\b|association|cooperative|institution|\bpublic\b|prive/, ["secteurs"]],
+    [/langue|anglais|francais|wolof|english/, ["langues"]],
+    [/confidentialit|confidentiel|\bnda\b|secret|donnees|rgpd|protection/, ["confidentialite"]],
+    [/note trimestrielle|newsletter|abonn/, ["note-trimestrielle"]],
+    [/deonto|ethique|independance|conflit d.interet|garde-fou/, ["deontologie"]],
+    [/financement|bailleur|levee de fonds|subvention|funding|donateur/, ["financement"]],
+    [/gouvernance|conseil d.administration|statuts|instances|administrateur/, ["gouvernance"]],
+    [/methode|methodologie|cap 90|cockpit|\bpreuve\b|localisation ready|dernier kilometre|approche|demarche/, ["methode"]],
+    [/qui es-tu|raby|assistante|robot|\bbot\b|intelligence artificielle/, ["assistante"]],
+    [/qui etes-vous|presentation|c.est quoi gohub|que faites-vous|votre metier/, ["presentation"]],
+    [/service|offre|prestation|expertise|catalogue|que proposez/, ["services"]],
+    [/navigation|plan du site|rubrique|\bsite\b/, ["site"]]
+  ];
+
+  function byId(id) {
+    for (var i = 0; i < INDEX.length; i++) if (INDEX[i].id === id) return INDEX[i];
+    return null;
+  }
+  function findRoute(ids) {
+    for (var j = 0; j < ids.length; j++) {
+      var e = byId(ids[j]);
+      if (e) return e;
+    }
+    return null;
+  }
+  function pack(e) {
+    return { text: e.text, links: e.links, entry: e, score: 100 };
+  }
+
+  function matchEntry(q) {
+    if (!INDEX.length) buildIndex();
+    var plat = norm(q);
+    for (var i = 0; i < ROUTES.length; i++) {
+      if (ROUTES[i][0].test(plat)) {
+        var cible = findRoute(ROUTES[i][1]);
+        if (cible) return pack(cible);
+      }
+    }
+    var qTokens = tokens(q);
+    if (!qTokens.length) return null;
+    var classement = INDEX.map(function (e) {
+      var r = scoreEntry(e, qTokens);
+      return { e: e, s: r.s, n: r.n };
+    }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; });
+    if (!classement.length) return null;
+    var premier = classement[0];
+    var seuil = 2.2;
+    var minimum = qTokens.length <= 2 ? 1 : 2;
+    if (premier.s < seuil || premier.n < minimum) return null;
+
+    // Un mot rare de la question qui ne figure nulle part = hors sujet.
+    var inconnu = qTokens.some(function (m) {
+      if (idf(m) < 4.0) return false;
+      return !INDEX.some(function (e) {
+        return e.titleTokens.indexOf(m) !== -1 || e.keys.indexOf(m) !== -1 || e.body.indexOf(m) !== -1;
+      });
+    });
+    if (inconnu) return null;
+
+    // Le mot le plus rare de la question commande le choix final.
+    var focus = qTokens.slice().sort(function (a, b) { return idf(b) - idf(a); })[0];
+    if (focus && idf(focus) > 2.4) {
+      var porteurs = classement.filter(function (x) {
+        return x.e.titleTokens.indexOf(focus) !== -1 || x.e.keys.indexOf(focus) !== -1;
+      });
+      if (porteurs.length && porteurs[0].s >= premier.s * 0.35) premier = porteurs[0];
+    }
+    var autres = classement.slice(1, 3).filter(function (x) { return x.s >= premier.s * 0.6; });
+    return { text: premier.e.text, links: premier.e.links, entry: premier.e, score: premier.s, autres: autres.map(function (x) { return x.e; }) };
+  }
+
+  function kbAnswerHTML(m) {
+    var liens = (m.links || []).slice(0, 3);
+    var autres = (m.autres || []).filter(function (e) {
+      return liens.every(function (paire) { return paire[0] !== e.links[0][0]; });
+    }).slice(0, 2);
+    autres.forEach(function (e) {
+      if (e.links && e.links[0]) liens = liens.concat([e.links[0]]);
+    });
+    var html = "<p>" + esc(m.text).replace(/\n/g, "<br>") + "</p>";
+    if (liens.length) {
+      html += '<div class="gh-links">' + liens.map(function (paire) {
+        return '<a href="' + esc(rootLink(paire[0])) + '">' + esc(paire[1]) + ' <span aria-hidden="true">→</span></a>';
+      }).join("") + "</div>";
+    }
+    return html;
+  }
+
+  if (typeof window !== "undefined") {
+    window.__rabyAsk = function (q) {
+      var m = matchEntry(q);
+      return m ? { score: Math.round(m.score * 10) / 10, text: m.text, links: m.links, id: m.entry.id } : null;
+    };
+    window.__rabyProbeUnused = function (q) {
+      var plat = norm(q);
+      var tirs = [];
+      for (var i = 0; i < ROUTES.length; i++) if (ROUTES[i][0].test(plat)) tirs.push(i + ":" + ROUTES[i][1].join("/"));
+      var ids = INDEX.map(function (e) { return e.id; }).filter(function (id) { return /suivi|reorg/.test(id); });
+      return { plat: plat, routes: tirs, ids: ids, index: INDEX.length, kb: (window.GOHUB_KB || []).length,
+               echantillon: INDEX.slice(0, 8).map(function (e) { return e.id; }),
+               pages: INDEX.filter(function (e) { return e.id.indexOf("page:") === 0; }).length };
+    };
+    window.__rabyReady = function () {
+      if (!INDEX.length) { buildIndex(); loadKB(); }
+      return INDEX.length;
+    };
+  }
+
   var state = { history: [], busy: false, opened: false };
   var endpoints = [];
   if (window.GOHUB_ASSISTANT_ENDPOINT) endpoints.push(window.GOHUB_ASSISTANT_ENDPOINT);
@@ -337,10 +571,10 @@
 
   function askAI(text) {
     if (!navigator.onLine || !endpoints.length) return Promise.resolve(null);
-    var primary = findEntry(text);
-    var pool = primary ? [primary].concat(FAQ.filter(function (e) { return e !== primary; }).slice(0, 2)) : FAQ.slice(0, 3);
+    var primary = matchEntry(text);
+    var pool = primary ? [primary.entry].concat((primary.autres || [])) : INDEX.slice(0, 3);
     var context = pool.map(function (e) {
-      return "Topic: " + e.kw[0] + "\nAnswer: " + e.a[LANG];
+      return "Topic: " + (e.title || (e.kw && e.kw[0]) || "") + "\nAnswer: " + (e.text || (e.a && e.a[LANG]) || "");
     }).join("\n\n");
     var body = {
       lang: LANG,
@@ -520,9 +754,9 @@
       if (ai) {
         addBot("<p>" + esc(ai).replace(/\n/g, "<br>") + "</p>", ai);
       } else {
-        var entry = findEntry(q);
-        if (entry) {
-          addBot(answerHTML(entry), entry.a[LANG]);
+        var m = matchEntry(q);
+        if (m) {
+          addBot(kbAnswerHTML(m), m.text);
         } else {
           addBot(fallbackHTML(), T.fallback);
         }
@@ -533,6 +767,7 @@
 
   function open() {
     wake();
+    loadKB();
     setFigure("walking");
     if (state.opened) { panel.hidden = false; }
     panel.hidden = false;
