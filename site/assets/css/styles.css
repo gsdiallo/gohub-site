@@ -2200,3 +2200,11 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 }
 .hero--sunset .mission-list li.is-active a::after { content: none; }
 
+/* Assistante deplacable */
+.gh-launcher { cursor: grab; touch-action: none; }
+.gh-assistant.is-placed { bottom: auto; left: auto; }
+.gh-assistant.is-dragging { transition: none; }
+.gh-assistant.is-dragging .gh-launcher { cursor: grabbing; transform: none; }
+.gh-assistant.is-dragging .gh-launcher img { animation: none; }
+.gh-assistant.is-dragging .gh-launcher__label { opacity: 0; }
+

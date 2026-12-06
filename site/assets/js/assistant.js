@@ -1,4 +1,4 @@
-/* GoHUB assistant — FAQ + optional AI. No API key is ever stored here. */
+﻿/* GoHUB assistant — FAQ + optional AI. No API key is ever stored here. */
 (function () {
   if (window.__GOHUB_ASSISTANT__) return;
   window.__GOHUB_ASSISTANT__ = true;
@@ -590,4 +590,104 @@
     if (launcher.classList.contains("is-resting")) wake();
   }, { passive: true });
   scheduleRest();
+
+  /* Assistante deplacable : glisser-deposer, position memorisee, panneau qui suit */
+  var POS_KEY = "gohub.assistant.pos";
+  var dragging = false, dragMoved = false, startX = 0, startY = 0, originX = 0, originY = 0, suppressClick = false;
+
+  function clampNum(v, min, max) { return Math.min(Math.max(v, min), max); }
+  function limits() {
+    var w = wrap.offsetWidth || 104, h = wrap.offsetHeight || 136;
+    return { maxX: Math.max(8, window.innerWidth - w - 8), maxY: Math.max(8, window.innerHeight - h - 8) };
+  }
+  function layoutPanel() {
+    if (!panel) return;
+    var r = wrap.getBoundingClientRect();
+    var pw = Math.min(392, window.innerWidth - 20);
+    var ph = Math.min(620, window.innerHeight - 40);
+    panel.style.left = clampNum(r.left, 10, Math.max(10, window.innerWidth - pw - 10)) + "px";
+    panel.style.right = "auto";
+    panel.style.height = ph + "px";
+    var top;
+    if (r.top > window.innerHeight / 2) {
+      top = Math.max(10, r.top - 12 - ph);
+    } else {
+      top = Math.min(r.bottom + 12, Math.max(10, window.innerHeight - ph - 10));
+    }
+    panel.style.top = top + "px";
+    panel.style.bottom = "auto";
+  }
+  function place(x, y, remember) {
+    var b = limits();
+    x = clampNum(x, 8, b.maxX);
+    y = clampNum(y, 8, b.maxY);
+    wrap.style.left = x + "px";
+    wrap.style.top = y + "px";
+    wrap.style.bottom = "auto";
+    wrap.classList.add("is-placed");
+    layoutPanel();
+    if (remember) {
+      try { localStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(x), y: Math.round(y) })); } catch (e) {}
+    }
+  }
+  function resetPos() {
+    try { localStorage.removeItem(POS_KEY); } catch (e) {}
+    wrap.classList.remove("is-placed");
+    wrap.style.left = wrap.style.top = wrap.style.bottom = "";
+    panel.style.left = panel.style.top = panel.style.height = "";
+  }
+  launcher.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    var r = wrap.getBoundingClientRect();
+    startX = e.clientX; startY = e.clientY;
+    originX = r.left; originY = r.top;
+    dragMoved = false;
+    dragging = true;
+    wrap.classList.add("is-dragging");
+    try { launcher.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  launcher.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - startX, dy = e.clientY - startY;
+    if (!dragMoved && Math.abs(dx) + Math.abs(dy) < 6) return;
+    dragMoved = true;
+    wake();
+    place(originX + dx, originY + dy, false);
+  });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    wrap.classList.remove("is-dragging");
+    if (dragMoved) {
+      var r = wrap.getBoundingClientRect();
+      place(r.left, r.top, true);
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 400);
+    }
+  }
+  launcher.addEventListener("pointerup", endDrag);
+  launcher.addEventListener("pointercancel", endDrag);
+  launcher.addEventListener("click", function (e) {
+    if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  launcher.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+    resetPos();
+  });
+  window.addEventListener("resize", function () {
+    if (wrap.classList.contains("is-placed")) {
+      var r = wrap.getBoundingClientRect();
+      place(r.left, r.top, false);
+    }
+  });
+  if (window.MutationObserver && panel) {
+    new MutationObserver(function () {
+      if (panel.classList.contains("is-open")) layoutPanel();
+    }).observe(panel, { attributes: true, attributeFilter: ["class"] });
+  }
+  (function restorePosition() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(POS_KEY) || "null"); } catch (e) { saved = null; }
+    if (saved && typeof saved.x === "number" && typeof saved.y === "number") place(saved.x, saved.y, false);
+  })();
 })();
