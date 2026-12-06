@@ -1914,8 +1914,9 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 /* GoHUB assistant */
 .gh-assistant {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  left: 22px;
+  right: auto;
+  bottom: 56px;
   z-index: 90;
   font-family: var(--font-body, "Inter", system-ui, sans-serif);
   color: var(--ink, #0F172A);
@@ -1938,7 +1939,8 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .gh-launcher img { width: 100px; height: 132px; object-fit: contain; border-radius: 0; background: transparent; display: block; filter: drop-shadow(0 12px 18px rgba(15, 23, 42, .42)) drop-shadow(0 0 1px rgba(246, 249, 252, .55)); animation: gh-breathe 4.6s ease-in-out infinite; }
 .gh-launcher__label {
   position: absolute;
-  right: 112px;
+  left: 112px;
+  right: auto;
   bottom: 58px;
   white-space: nowrap;
   background: var(--ink, #0F172A);
@@ -1953,8 +1955,9 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .gh-launcher.is-open .gh-launcher__label { opacity: 0; transform: translateX(6px); pointer-events: none; }
 .gh-panel {
   position: fixed;
-  right: 22px;
-  bottom: 172px;
+  left: 22px;
+  right: auto;
+  bottom: 204px;
   width: min(392px, calc(100vw - 28px));
   height: min(620px, calc(100vh - 194px));
   display: flex;
@@ -2059,10 +2062,11 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .gh-note a { color: var(--ochre-deep, #9a6438); text-decoration: underline; }
 @media (max-width: 560px) {
   .gh-assistant { right: 12px; bottom: 12px; }
+  .gh-assistant { left: 14px; bottom: 24px; }
   .gh-launcher { width: 84px; height: 114px; }
   .gh-launcher img { width: 80px; height: 110px; }
   .gh-launcher__label { display: none; }
-  .gh-panel { right: 10px; left: 10px; bottom: 136px; width: auto; height: min(72vh, 560px); border-radius: 16px; }
+  .gh-panel { right: 10px; left: 10px; bottom: 146px; width: auto; height: min(72vh, 560px); border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gh-launcher, .gh-panel, .gh-launcher__label, .gh-dots i { transition: none; animation: none; }
@@ -2099,3 +2103,41 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 }
 @keyframes gh-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes gh-greet { 0% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-4px) rotate(-1.2deg); } 60% { transform: translateY(-2px) rotate(1deg); } 100% { transform: translateY(0) rotate(0); } }
+
+/* Assistante — placement definitif : a gauche, plus haut, label au-dessus */
+.gh-assistant {
+  left: 22px;
+  right: auto;
+  bottom: 30vh;
+  --gh-gap: 160px;
+}
+.gh-launcher__label {
+  left: 0;
+  right: auto;
+  bottom: calc(100% + 6px);
+  transform: none;
+}
+.gh-launcher.is-open .gh-launcher__label { transform: translateY(-4px); }
+.gh-panel {
+  left: 22px;
+  right: auto;
+  bottom: auto;
+  top: 88px;
+  height: min(620px, calc(100vh - 120px));
+}
+@media (max-width: 720px) {
+  .gh-assistant {
+    left: 14px;
+    right: auto;
+    bottom: 20vh;
+  }
+  .gh-panel {
+    left: 10px;
+    right: 10px;
+    top: 76px;
+    bottom: auto;
+    width: auto;
+    height: min(70vh, 540px);
+  }
+}
+
