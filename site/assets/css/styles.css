@@ -2183,3 +2183,20 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   text-shadow: 0 1px 12px rgba(11, 19, 36, .8);
 }
 
+/* Fleche cuivre : ancree sur la ligne active, elle defile avec la liste */
+.mission-deck__marker, .mission-deck--bare .mission-deck__marker { display: none; }
+.hero--sunset .mission-list li { position: relative; }
+.hero--sunset .mission-list li.is-active::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 9px solid var(--ochre);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+.hero--sunset .mission-list li.is-active a::after { content: none; }
+
