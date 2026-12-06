@@ -2143,11 +2143,11 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 
 /* Cadre du hero : verre depoli (blur renforce) + liste en Inter 300 */
 .hero--sunset .mission-deck.mission-deck--bare {
-  background: rgba(11, 19, 36, .24);
+  background: rgba(11, 19, 36, .16);
   border: 1px solid rgba(246, 249, 252, .14);
   border-radius: 26px;
-  -webkit-backdrop-filter: blur(30px) saturate(1.2);
-  backdrop-filter: blur(30px) saturate(1.2);
+  -webkit-backdrop-filter: blur(34px) saturate(1.28);
+  backdrop-filter: blur(34px) saturate(1.28);
   box-shadow: 0 40px 90px -50px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(246, 249, 252, .10);
 }
 .hero--sunset .mission-deck.mission-deck--bare::after {
@@ -2170,4 +2170,16 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 }
 .hero--sunset .mission-list li:not(.is-active) a { color: rgba(246, 249, 252, .46); }
 .hero--sunset .mission-list li.is-active a { font-weight: 400; color: var(--sand); text-shadow: 0 2px 22px rgba(11, 19, 36, .75); }
+
+/* Lisibilite des reperes sur le verre depoli */
+.hero--sunset .mission-deck--bare .mission-deck__head,
+.hero--sunset .mission-deck--bare .mission-deck__foot {
+  color: rgba(246, 249, 252, .82);
+  text-shadow: 0 1px 10px rgba(11, 19, 36, .75);
+}
+.hero--sunset .mission-deck--bare .mission-deck__head span:last-child,
+.hero--sunset .mission-deck--bare .mission-deck__foot span:last-child {
+  color: var(--ochre-soft);
+  text-shadow: 0 1px 12px rgba(11, 19, 36, .8);
+}
 
