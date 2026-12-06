@@ -2346,3 +2346,31 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 @media (max-width: 900px) { .team-card__photo { width: 200px; height: 275px; } }
 @media (max-width: 560px) { .team-card__photo { width: 190px; height: 255px; } }
 
+/* Raby — grande illustration 500x600 dans le panneau (desktop large) */
+.gh-figure { display: none; }
+@media (min-width: 1180px) {
+  .gh-panel {
+    width: min(884px, calc(100vw - 48px));
+    height: min(664px, calc(100vh - 56px));
+    padding-left: 500px;
+  }
+  .gh-figure {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 500px;
+    height: 600px;
+    object-fit: contain;
+    object-position: bottom center;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 80% at 50% 100%, rgba(11, 19, 36, .07), rgba(11, 19, 36, 0) 72%),
+      linear-gradient(180deg, rgba(246, 249, 252, .9), rgba(232, 238, 245, .55));
+    border-right: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 0 0 0 var(--radius, 18px);
+  }
+  .gh-panel .gh-avatar { display: none; }
+  .gh-panel .gh-head { padding-left: 22px; }
+}
+

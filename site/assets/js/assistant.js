@@ -6,7 +6,8 @@
   var LANG = (document.documentElement.lang || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr";
   var SCRIPT = document.currentScript;
   var ROOT = SCRIPT ? new URL("../../", SCRIPT.src).href : "/";
-  var ASSETS = new URL("assets/img/assistant/", ROOT).href;
+  var ASSETS = new URL("assets/img/assistant/raby/", ROOT).href;
+  var AV = "?v=6.10";
 
   var T = {
     fr: {
@@ -358,7 +359,7 @@
     if (KB_READY) { if (done) done(); return; }
     KB_READY = true;
     var s = document.createElement("script");
-    s.src = new URL("assets/js/assistant-kb.js?v=6.9", ROOT).href;
+    s.src = new URL("assets/js/assistant-kb.js?v=6.10", ROOT).href;
     s.async = true;
     s.onload = function () { buildIndex(); if (done) done(); };
     s.onerror = function () { buildIndex(); if (done) done(); };
@@ -610,12 +611,13 @@
   wrap.className = "gh-assistant";
   wrap.innerHTML =
     '<button class="gh-launcher" type="button" aria-label="' + esc(T.open) + '" aria-expanded="false">' +
-      '<img src="' + esc(ASSETS + "standing.webp?v=6") + '" alt="" width="92" height="120">' +
+      '<img src="' + esc(ASSETS + "standing.webp" + AV) + '" alt="" width="92" height="120">' +
       '<span class="gh-launcher__label">' + esc(T.launcher) + '</span>' +
     '</button>' +
     '<section class="gh-panel" role="dialog" aria-label="' + esc(T.title) + '" aria-modal="false" hidden>' +
+      '<img class="gh-figure" src="' + esc(ASSETS + "standing.webp" + AV) + '" alt="" width="500" height="600" aria-hidden="true" decoding="async">' +
       '<header class="gh-head">' +
-        '<img class="gh-avatar" src="' + esc(ASSETS + "standing.webp?v=6") + '" alt="" width="40" height="62">' +
+        '<img class="gh-avatar" src="' + esc(ASSETS + "standing.webp" + AV) + '" alt="" width="40" height="62">' +
         '<div class="gh-head__text"><strong>' + esc(T.title) + '</strong><span>' + esc(T.sub) + '</span></div>' +
         '<button class="gh-close" type="button" aria-label="' + esc(T.close) + '">×</button>' +
       '</header>' +
@@ -642,11 +644,13 @@
   var typing = null;
   var launcherImg = wrap.querySelector(".gh-launcher img");
   var avatarImg = wrap.querySelector(".gh-avatar");
+  var figureImg = wrap.querySelector(".gh-figure");
 
   function setFigure(name) {
-    var src = ASSETS + name + ".webp?v=6";
+    var src = ASSETS + name + ".webp" + AV;
     if (launcherImg && launcherImg.getAttribute("src") !== src) launcherImg.src = src;
     if (avatarImg && avatarImg.getAttribute("src") !== src) avatarImg.src = src;
+    if (figureImg && figureImg.getAttribute("src") !== src) figureImg.src = src;
   }
   function settleFigure() {
     if (panel.classList.contains("is-open") && !launcher.classList.contains("is-resting")) {
@@ -840,17 +844,23 @@
   function layoutPanel() {
     if (!panel) return;
     var r = wrap.getBoundingClientRect();
-    var pw = Math.min(392, window.innerWidth - 20);
-    var ph = Math.min(620, window.innerHeight - 40);
-    panel.style.left = clampNum(r.left, 10, Math.max(10, window.innerWidth - pw - 10)) + "px";
+    var large = window.matchMedia("(min-width: 1180px)").matches;
+    var entete = document.querySelector(".site-header");
+    var plafond = entete ? Math.max(12, entete.getBoundingClientRect().bottom + 8) : 12;
+    var dispo = Math.max(240, window.innerHeight - plafond - 16);
+    var pw = large ? Math.min(884, window.innerWidth - 48) : Math.min(392, window.innerWidth - 20);
+    var ph = Math.min(large ? 664 : 620, dispo);
+    panel.style.width = pw + "px";
+    panel.style.left = clampNum(r.left, 12, Math.max(12, window.innerWidth - pw - 12)) + "px";
     panel.style.right = "auto";
     panel.style.height = ph + "px";
     var top;
     if (r.top > window.innerHeight / 2) {
-      top = Math.max(10, r.top - 12 - ph);
+      top = r.top - 12 - ph;
     } else {
-      top = Math.min(r.bottom + 12, Math.max(10, window.innerHeight - ph - 10));
+      top = r.bottom + 12;
     }
+    top = clampNum(top, plafond, Math.max(plafond, window.innerHeight - ph - 12));
     panel.style.top = top + "px";
     panel.style.bottom = "auto";
   }
