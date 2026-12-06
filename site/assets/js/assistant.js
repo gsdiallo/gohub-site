@@ -358,7 +358,7 @@
     if (KB_READY) { if (done) done(); return; }
     KB_READY = true;
     var s = document.createElement("script");
-    s.src = new URL("assets/js/assistant-kb.js?v=6.8", ROOT).href;
+    s.src = new URL("assets/js/assistant-kb.js?v=6.9", ROOT).href;
     s.async = true;
     s.onload = function () { buildIndex(); if (done) done(); };
     s.onerror = function () { buildIndex(); if (done) done(); };
@@ -369,7 +369,9 @@
   var DF = {};
   function buildIndex() {
     INDEX = [];
-    var base = (window.GOHUB_KB || []).map(function (e) {
+    var base = (window.GOHUB_KB || []).filter(function (e) {
+      return (e.lang || "fr") === LANG;
+    }).map(function (e) {
       return {
         id: e.id,
         title: e.t,
@@ -475,7 +477,7 @@
   }
   function findRoute(ids) {
     for (var j = 0; j < ids.length; j++) {
-      var e = byId(ids[j]);
+      var e = byId(LANG === "fr" ? ids[j] : ids[j] + "-" + LANG);
       if (e) return e;
     }
     return null;
