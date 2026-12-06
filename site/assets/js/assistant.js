@@ -598,7 +598,7 @@
   function clampNum(v, min, max) { return Math.min(Math.max(v, min), max); }
   function limits() {
     var w = wrap.offsetWidth || 104, h = wrap.offsetHeight || 136;
-    return { maxX: Math.max(8, window.innerWidth - w - 8), maxY: Math.max(8, window.innerHeight - h - 8) };
+    return { maxX: Math.max(16, window.innerWidth - w - 16), maxY: Math.max(16, window.innerHeight - h - 16) };
   }
   function layoutPanel() {
     if (!panel) return;
@@ -619,8 +619,8 @@
   }
   function place(x, y, remember) {
     var b = limits();
-    x = clampNum(x, 8, b.maxX);
-    y = clampNum(y, 8, b.maxY);
+    x = clampNum(x, 16, b.maxX);
+    y = clampNum(y, 16, b.maxY);
     wrap.style.left = x + "px";
     wrap.style.top = y + "px";
     wrap.style.bottom = "auto";
@@ -639,6 +639,7 @@
   launcher.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     var r = wrap.getBoundingClientRect();
+    e.preventDefault();
     startX = e.clientX; startY = e.clientY;
     originX = r.left; originY = r.top;
     dragMoved = false;
@@ -667,6 +668,11 @@
   }
   launcher.addEventListener("pointerup", endDrag);
   launcher.addEventListener("pointercancel", endDrag);
+  launcher.addEventListener("lostpointercapture", endDrag);
+  window.addEventListener("pointerup", endDrag, true);
+  window.addEventListener("pointercancel", endDrag, true);
+  window.addEventListener("blur", endDrag);
+  window.addEventListener("contextmenu", function () { endDrag(); });
   launcher.addEventListener("click", function (e) {
     if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
   }, true);

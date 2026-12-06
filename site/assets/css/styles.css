@@ -2106,9 +2106,9 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 
 /* Assistante — placement definitif : a gauche, plus haut, label au-dessus */
 .gh-assistant {
-  left: 22px;
+  left: 40px;
   right: auto;
-  bottom: 30vh;
+  bottom: 26vh;
   --gh-gap: 160px;
 }
 .gh-launcher__label {
@@ -2127,9 +2127,9 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 }
 @media (max-width: 720px) {
   .gh-assistant {
-    left: 14px;
+    left: 18px;
     right: auto;
-    bottom: 20vh;
+    bottom: 18vh;
   }
   .gh-panel {
     left: 10px;
@@ -2207,4 +2207,20 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .gh-assistant.is-dragging .gh-launcher { cursor: grabbing; transform: none; }
 .gh-assistant.is-dragging .gh-launcher img { animation: none; }
 .gh-assistant.is-dragging .gh-launcher__label { opacity: 0; }
+
+/* Etiquette de l'assistante : au survol seulement, pour ne jamais couvrir le texte du hero */
+.gh-launcher__label {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.gh-assistant:hover .gh-launcher__label,
+.gh-assistant:focus-within .gh-launcher__label {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .gh-launcher__label { opacity: 1; transform: none; }
+}
 
