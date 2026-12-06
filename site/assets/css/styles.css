@@ -2224,3 +2224,79 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   .gh-launcher__label { opacity: 1; transform: none; }
 }
 
+/* Zone d'intervention : carte de l'Afrique de l'Ouest */
+.zone { background: var(--sand); }
+.zone__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: clamp(36px, 6vw, 76px);
+  align-items: center;
+}
+.zone__copy h2 { margin: 14px 0 18px; }
+.zone__list {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.zone__list li { display: flex; gap: 14px; align-items: flex-start; }
+.zone__list .zone__num,
+.zone__num {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--sand);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  color: var(--sand);
+  margin-top: 2px;
+}
+.zone__list strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.zone__list span {
+  display: block;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.zone__note {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 52ch;
+}
+.zone__map { margin: 0; }
+.zone__map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  box-shadow: 0 34px 70px -46px rgba(15, 23, 42, 0.6);
+}
+.zone__map figcaption {
+  margin-top: 14px;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .zone__grid { grid-template-columns: 1fr; gap: 34px; }
+  .zone__map { max-width: 400px; }
+}
+
