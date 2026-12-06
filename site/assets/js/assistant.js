@@ -10,12 +10,12 @@
 
   var T = {
     fr: {
-      title: "Assistante de Direction",
-      sub: "Virtuelle · GoHUB",
+      title: "Raby",
+      sub: "Assistante virtuelle · GoHUB",
       launcher: "Je me présente",
-      open: "Ouvrir l’Assistante de Direction Virtuelle de GoHUB",
+      open: "Ouvrir Raby, l’assistante virtuelle du cabinet",
       close: "Fermer",
-      greeting: "<p><strong>Bonjour, je suis l’Assistante de Direction Virtuelle de GoHUB.</strong></p><p>Je réponds à vos questions sur nos services, nos méthodes, le diagnostic flash, les délais, les zones et le contact. Je peux aussi vous orienter vers la bonne page.</p>",
+      greeting: "<p><strong>Bonjour, je suis Raby, l’assistante virtuelle du cabinet.</strong></p><p>Je suis là pour vous guider : nos services, nos méthodes, le diagnostic flash, les délais, nos zones d’intervention et le contact. Je peux aussi vous orienter vers la bonne page.</p>",
       placeholder: "Posez votre question…",
       send: "Envoyer",
       note: "Réponses indicatives. Ne partagez pas de données sensibles. Pour un engagement, écrivez-nous.",
@@ -31,7 +31,7 @@
     },
     en: {
       title: "Executive Assistant",
-      sub: "Virtual · GoHUB",
+      sub: "Virtual assistant · GoHUB",
       launcher: "Meet me",
       open: "Open GoHUB’s Virtual Executive Assistant",
       close: "Close",
@@ -304,7 +304,7 @@
       id: "assistant",
       kw: ["assistante", "assistant", "assistante de direction", "avatar", "qui es-tu", "qui etes-vous", "who are you", "what are you"],
       a: {
-        fr: "Je suis l’Assistante de Direction Virtuelle de GoHUB. Je réponds à partir du contenu du site et, lorsque l’IA est activée, je peux reformuler et préciser. Pour un avis ferme, le cabinet reste la seule source.",
+        fr: "Je suis Raby, l’assistante virtuelle du cabinet GoHUB. Je réponds à partir du contenu du site et, lorsque l’IA est activée, je peux reformuler et préciser. Pour un avis ferme, le cabinet reste la seule source.",
         en: "I am GoHUB’s Virtual Executive Assistant. I answer from the site content and, when AI is enabled, I can rephrase and add detail. For a firm opinion, the firm remains the only source."
       },
       links: {

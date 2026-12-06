@@ -2324,13 +2324,13 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   height: 100%;
   object-fit: contain;
   object-position: bottom center;
-  filter: drop-shadow(0 20px 24px rgba(15, 23, 42, 0.22));
+  filter: drop-shadow(0 12px 16px rgba(15, 23, 42, 0.16));
   transition: transform .35s ease, filter .35s ease;
 }
 .team-card__photo:hover img,
 .team-card__photo:focus-visible img {
   transform: translateY(-6px);
-  filter: drop-shadow(0 30px 32px rgba(15, 23, 42, 0.26));
+  filter: drop-shadow(0 18px 22px rgba(15, 23, 42, 0.2));
 }
 .team-modal__photo {
   background: none;
@@ -2341,7 +2341,7 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   height: auto;
   border-radius: 0;
   object-fit: contain;
-  filter: drop-shadow(0 24px 30px rgba(15, 23, 42, 0.25));
+  filter: drop-shadow(0 16px 20px rgba(15, 23, 42, 0.18));
 }
 @media (max-width: 900px) { .team-card__photo { width: 200px; height: 275px; } }
 @media (max-width: 560px) { .team-card__photo { width: 190px; height: 255px; } }
