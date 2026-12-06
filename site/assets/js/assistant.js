@@ -1,0 +1,524 @@
+/* GoHUB assistant — FAQ + optional AI. No API key is ever stored here. */
+(function () {
+  if (window.__GOHUB_ASSISTANT__) return;
+  window.__GOHUB_ASSISTANT__ = true;
+
+  var LANG = (document.documentElement.lang || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr";
+  var SCRIPT = document.currentScript;
+  var ROOT = SCRIPT ? new URL("../../", SCRIPT.src).href : "/";
+  var ASSETS = new URL("assets/img/robot/", ROOT).href;
+
+  var T = {
+    fr: {
+      title: "Assistant GoHUB",
+      sub: "Services, méthodes, contact",
+      launcher: "Une question ?",
+      open: "Ouvrir l’assistant GoHUB",
+      close: "Fermer",
+      greeting: "Bonjour, je suis l’assistant GoHUB. Je peux vous orienter sur nos services, nos méthodes, le diagnostic flash ou le contact.",
+      placeholder: "Posez votre question…",
+      send: "Envoyer",
+      note: "Réponses indicatives. Ne partagez pas de données sensibles. Pour un engagement, écrivez-nous.",
+      thinking: "Je cherche…",
+      fallback: "Je n’ai pas la réponse exacte. Le plus sûr est de nous écrire : nous répondons sous deux jours ouvrés.",
+      contact: "Écrire au cabinet",
+      chips: [
+        "Quels services proposez-vous ?",
+        "Comment se passe un diagnostic flash ?",
+        "Combien de temps dure une mission ?",
+        "Travaillez-vous hors du Sénégal ?"
+      ]
+    },
+    en: {
+      title: "GoHUB assistant",
+      sub: "Services, methods, contact",
+      launcher: "A question?",
+      open: "Open the GoHUB assistant",
+      close: "Close",
+      greeting: "Hello, I’m the GoHUB assistant. I can point you to our services, our methods, the flash diagnostic or the contact page.",
+      placeholder: "Ask your question…",
+      send: "Send",
+      note: "Indicative answers. Do not share sensitive data. For a commitment, write to us.",
+      thinking: "Looking…",
+      fallback: "I don’t have the exact answer. The safest route is to write to us: we reply within two working days.",
+      contact: "Contact the firm",
+      chips: [
+        "What services do you offer?",
+        "How does a flash diagnostic work?",
+        "How long does an assignment take?",
+        "Do you work outside Senegal?"
+      ]
+    }
+  }[LANG];
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function norm(s) {
+    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+ ]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function rootLink(path) {
+    return new URL(path, ROOT).href;
+  }
+  function linksHTML(entry) {
+    var links = (entry.links && entry.links[LANG]) || [];
+    if (!links.length) return "";
+    return '<div class="gh-links">' + links.map(function (l) {
+      return '<a href="' + esc(rootLink(l[0])) + '">' + esc(l[1]) + ' <span aria-hidden="true">→</span></a>';
+    }).join("") + "</div>";
+  }
+  function answerHTML(entry) {
+    return "<p>" + esc(entry.a[LANG]).replace(/\n/g, "<br>") + "</p>" + linksHTML(entry);
+  }
+
+  var FAQ = [
+    {
+      id: "services",
+      kw: ["service", "services", "offre", "offres", "catalogue", "expertise", "faites-vous", "what do you do", "offer", "expertise"],
+      a: {
+        fr: "GoHUB intervient sur quatre familles : stratégie et organisation, gouvernance, financement, et preuve/pilotage. Le catalogue couvre neuf services, du conseil en stratégie au manuel de procédures, en passant par la réorganisation, les RH, le suivi-évaluation et la gestion de projet.",
+        en: "GoHUB works across four families: strategy and organisation, governance, funding, and proof/steering. The catalogue covers nine services, from strategy consulting to the procedures manual, including reorganisation, HR, monitoring and evaluation, and project management."
+      },
+      links: {
+        fr: [["services/index.html", "Voir les services"], ["methodes/index.html", "Voir les méthodes"]],
+        en: [["en/services.html", "See services"], ["en/methods.html", "See methods"]]
+      }
+    },
+    {
+      id: "diagnostic",
+      kw: ["diagnostic", "flash", "diagnostic flash", "rendez-vous", "90 minutes", "rencontre", "flash diagnostic", "meeting"],
+      a: {
+        fr: "Le diagnostic flash dure une heure et demie, en visioconférence ou à Dakar. Il est gratuit et sans engagement. L’objectif : nommer la décision qui bloque et vous dire si nous sommes le bon cabinet. Nous répondons sous deux jours ouvrés.",
+        en: "The flash diagnostic lasts ninety minutes, by video call or in Dakar. It is free and without commitment. The aim: name the decision that is stuck and tell you whether we are the right firm. We reply within two working days."
+      },
+      links: {
+        fr: [["diagnostic-flash.html", "Demander un diagnostic flash"], ["contact.html", "Nous écrire"]],
+        en: [["diagnostic-flash.html", "Request a flash diagnostic"], ["en/contact.html", "Contact us"]]
+      }
+    },
+    {
+      id: "duration",
+      kw: ["combien de temps", "duree", "durée", "delai", "délai", "semaines", "mois", "long", "how long", "duration", "weeks"],
+      a: {
+        fr: "Une mission court souvent six à douze semaines, mais il n’y a pas de durée standard : tout dépend du périmètre et de la décision à produire. CAP 90 vise une première preuve en 90 jours, pas la transformation totale.",
+        en: "An assignment often runs six to twelve weeks, but there is no standard duration: it depends on the scope and the decision to produce. CAP 90 targets a first piece of proof in 90 days, not the whole transformation."
+      },
+      links: {
+        fr: [["methodes/cap-90.html", "Comprendre CAP 90"]],
+        en: [["en/methods/cap-90.html", "Understand CAP 90"]]
+      }
+    },
+    {
+      id: "price",
+      kw: ["prix", "tarif", "tarifs", "cout", "coût", "combien", "budget", "devis", "honoraires", "price", "cost", "fee", "quote"],
+      a: {
+        fr: "Il n’y a pas de tarif public. Le budget est fixé après cadrage, parce qu’un prix sans périmètre n’a pas de sens. Nous ne faisons pas de devis détaillé sans cadrage.",
+        en: "There is no public price list. The budget is set after scoping, because a price without a scope means nothing. We do not issue a detailed quote without scoping."
+      },
+      links: {
+        fr: [["contact.html", "Demander un cadrage"], ["services/index.html", "Voir les services"]],
+        en: [["en/contact.html", "Request a scoping"], ["en/services.html", "See services"]]
+      }
+    },
+    {
+      id: "zones",
+      kw: ["zone", "zones", "pays", "au senegal", "au sénégal", "afrique de l ouest", "etranger", "étranger", "hors du senegal", "hors du sénégal", "ou etes", "où êtes", "intervenez", "outside senegal", "where are you", "do you work outside", "abroad", "country"],
+      a: {
+        fr: "Le cabinet est basé à Dakar et intervient au Sénégal, en Afrique de l’Ouest et à distance. Les missions hors du Sénégal se font avec un cadrage préalable et, si besoin, un partenaire local.",
+        en: "The firm is based in Dakar and works in Senegal, West Africa and remotely. Assignments outside Senegal are scoped in advance and, when needed, delivered with a local partner."
+      },
+      links: {
+        fr: [["contact.html", "Parler de votre zone"]],
+        en: [["en/contact.html", "Discuss your location"]]
+      }
+    },
+    {
+      id: "languages",
+      kw: ["langue", "langues", "francais", "français", "anglais", "wolof", "language", "languages", "english", "french"],
+      a: {
+        fr: "Nous travaillons en français, en anglais et en wolof. Les livrables sont produits dans la langue de votre bailleur ou de votre conseil d’administration.",
+        en: "We work in French, English and Wolof. Deliverables are produced in the language of your donor or board."
+      },
+      links: {
+        fr: [["contact.html", "Nous écrire"]],
+        en: [["en/contact.html", "Contact us"]]
+      }
+    },
+    {
+      id: "team",
+      kw: ["equipe", "équipe", "fondateur", "gorgui", "awa", "papa", "ndeye", "qui", "team", "founder", "who", "people"],
+      a: {
+        fr: "L’équipe réunit Gorgui Sène Diallo (PDG et fondateur), Awa Souleye (associée, marketing et clientèle), Papa Alassane Ndiaye (associé, financement, réseaux et compliance) et Ndeye Seynabou Diallo (administration et qualité).",
+        en: "The team brings together Gorgui Sène Diallo (CEO and founder), Awa Souleye (partner, marketing and clients), Papa Alassane Ndiaye (partner, funding, networks and compliance) and Ndeye Seynabou Diallo (administration and quality)."
+      },
+      links: {
+        fr: [["a-propos/equipe.html", "Voir l’équipe"], ["a-propos/fondateur.html", "Le fondateur"]],
+        en: [["en/team.html", "See the team"], ["en/founder.html", "The founder"]]
+      }
+    },
+    {
+      id: "clients",
+      kw: ["client", "clients", "bailleur", "bailleurs", "ong", "association", "cooperative", "coopérative", "institution", "donor", "donors", "ngo", "who do you work with"],
+      a: {
+        fr: "Nous travaillons avec des ONG, des associations, des réseaux, des coopératives, des programmes, des bailleurs et des institutions. Le point commun : une décision à prendre qui doit tenir devant un bailleur, un conseil ou un auditeur.",
+        en: "We work with NGOs, associations, networks, cooperatives, programmes, donors and institutions. The common thread: a decision that must hold up before a donor, a board or an auditor."
+      },
+      links: {
+        fr: [["services/index.html", "Voir les services"], ["realisations/index.html", "Voir les réalisations"]],
+        en: [["en/services.html", "See services"], ["realisations/index.html", "See case studies"]]
+      }
+    },
+    {
+      id: "approach",
+      kw: ["cap 90", "cap90", "methode", "méthode", "approche", "cadrer", "architecturer", "piloter", "method", "approach", "framework"],
+      a: {
+        fr: "CAP signifie Cadrer, Architecturer, Piloter. Le 90 correspond aux 90 jours nécessaires pour produire une première preuve, pas à la durée totale d’une transformation. Chaque phase se termine par une décision écrite.",
+        en: "CAP stands for Frame, Architect, Steer. The 90 refers to the 90 days needed to produce a first piece of proof, not the total length of a transformation. Each phase ends with a written decision."
+      },
+      links: {
+        fr: [["methodes/cap-90.html", "Voir CAP 90"], ["methodes/index.html", "Toutes les méthodes"]],
+        en: [["en/methods/cap-90.html", "See CAP 90"], ["en/methods.html", "All methods"]]
+      }
+    },
+    {
+      id: "proof",
+      kw: ["preuve", "preuves", "rapport", "resultat", "résultat", "impact", "indicateur", "proof", "report", "result", "evidence"],
+      a: {
+        fr: "Une preuve n’est pas un rapport de plus. C’est une décision écrite, un livrable utilisable, un indicateur qui bouge et un tableau de bord que quelqu’un regarde vraiment. C’est ce que nous installons.",
+        en: "Proof is not another report. It is a written decision, a usable deliverable, an indicator that moves and a dashboard someone actually looks at. That is what we install."
+      },
+      links: {
+        fr: [["methodes/preuve.html", "Voir la méthode Preuve"]],
+        en: [["en/methods/preuve.html", "See the Proof method"]]
+      }
+    },
+    {
+      id: "localisation",
+      kw: ["localisation", "localization", "localisation ready", "agenda 2063", "odd", "sdg", "maturite", "maturité"],
+      a: {
+        fr: "Localisation Ready est une grille de maturité à six dimensions et vingt-quatre critères. Elle permet de savoir si une organisation peut recevoir et gérer directement un financement international, et ce qu’il faut consolider avant.",
+        en: "Localisation Ready is a maturity grid with six dimensions and twenty-four criteria. It shows whether an organisation can receive and manage international funding directly, and what must be strengthened first."
+      },
+      links: {
+        fr: [["methodes/localisation-ready.html", "Voir Localisation Ready"]],
+        en: [["en/methods/localisation-ready.html", "See Localisation Ready"]]
+      }
+    },
+    {
+      id: "contact",
+      kw: ["contact", "email", "e-mail", "telephone", "téléphone", "whatsapp", "adresse", "joindre", "appeler", "phone", "address", "reach"],
+      a: {
+        fr: "Écrivez à gsdiallo@gsd-hub.com ou appelez le +221 33 801 7178. WhatsApp : +221 77 204 3939. Le cabinet est à Dakar, sur rendez-vous. Nous répondons sous deux jours ouvrés.",
+        en: "Write to gsdiallo@gsd-hub.com or call +221 33 801 7178. WhatsApp: +221 77 204 3939. The firm is in Dakar, by appointment. We reply within two working days."
+      },
+      links: {
+        fr: [["contact.html", "Page contact"]],
+        en: [["en/contact.html", "Contact page"]]
+      }
+    },
+    {
+      id: "confidentiality",
+      kw: ["confidentialite", "confidentialité", "nda", "secret", "donnees", "données", "confidential", "privacy", "data"],
+      a: {
+        fr: "Un accord de confidentialité est signé avant tout échange de documents sensibles. Nous ne publions pas de noms de clients sans autorisation écrite.",
+        en: "A confidentiality agreement is signed before any sensitive documents are exchanged. We do not publish client names without written permission."
+      },
+      links: {
+        fr: [["a-propos/deontologie.html", "Notre déontologie"]],
+        en: [["a-propos/deontologie.html", "Our ethics"]]
+      }
+    },
+    {
+      id: "references",
+      kw: ["reference", "référence", "references", "références", "logo", "logos", "temoignage", "témoignage", "case study", "case studies", "client logos"],
+      a: {
+        fr: "Nous ne publions pas de logos clients. Les preuves sont dans les livrables et les décisions, pas dans un mur de logos. Certaines réalisations sont décrites sans nommer le client lorsque la confidentialité l’exige.",
+        en: "We do not publish client logos. Proof lives in deliverables and decisions, not in a logo wall. Some case studies are described without naming the client when confidentiality requires it."
+      },
+      links: {
+        fr: [["realisations/index.html", "Voir les réalisations"]],
+        en: [["realisations/index.html", "See case studies"]]
+      }
+    },
+    {
+      id: "start",
+      kw: ["commencer", "demarrer", "démarrer", "premier pas", "rendez-vous", "diagnostic", "start", "begin", "first step", "next step"],
+      a: {
+        fr: "Le plus simple est le diagnostic flash : une heure et demie, gratuit, sans engagement. Vous repartez avec une lecture claire de la décision qui bloque et une idée du chemin. Écrivez-nous pour caler un créneau.",
+        en: "The simplest start is the flash diagnostic: ninety minutes, free, without commitment. You leave with a clear read on the decision that is stuck and a sense of the path. Write to us to book a slot."
+      },
+      links: {
+        fr: [["diagnostic-flash.html", "Demander un diagnostic flash"], ["contact.html", "Nous écrire"]],
+        en: [["diagnostic-flash.html", "Request a flash diagnostic"], ["en/contact.html", "Contact us"]]
+      }
+    },
+    {
+      id: "funding",
+      kw: ["financement", "funding", "bailleur", "investissement", "investissement ong", "conformite", "conformité", "compliance", "dossier"],
+      a: {
+        fr: "Nous structurons le dossier de financement, alignons les bailleurs et préparons la conformité. Pour les ONG, nous rédigeons aussi le programme d’investissement et appuyons la conformité réglementaire et bailleurs.",
+        en: "We structure the funding case, align donors and prepare compliance. For NGOs, we also draft the investment programme and support regulatory and donor compliance."
+      },
+      links: {
+        fr: [["services/reorganisation-institutionnelle.html", "Réorganisation et financement"], ["services/index.html", "Voir les services"]],
+        en: [["en/services/reorganisation-institutionnelle.html", "Reorganisation and funding"], ["en/services.html", "See services"]]
+      }
+    },
+    {
+      id: "procedures",
+      kw: ["procedure", "procédure", "procedures", "manuel", "manuel de procedures", "manual", "processus", "process"],
+      a: {
+        fr: "Un manuel de procédures ne sert à rien s’il n’est pas utilisé. Nous partons de ce que les équipes font réellement, nous simplifions, puis nous installons les points de contrôle qui tiennent.",
+        en: "A procedures manual is useless if nobody uses it. We start from what teams actually do, simplify it, then install the control points that hold."
+      },
+      links: {
+        fr: [["services/manuel-de-procedures.html", "Manuel de procédures"]],
+        en: [["en/services/manuel-de-procedures.html", "Procedures manual"]]
+      }
+    },
+    {
+      id: "me",
+      kw: ["suivi", "evaluation", "évaluation", "suivi-evaluation", "indicateur", "tableau de bord", "monitoring", "evaluation", "dashboard", "kpi"],
+      a: {
+        fr: "Nous concevons des indicateurs qui servent à décider, pas à remplir un rapport. Le suivi-évaluation se termine avec un tableau de bord utilisable et une routine de collecte tenue par l’équipe.",
+        en: "We design indicators that serve decisions, not reports. Monitoring and evaluation ends with a usable dashboard and a collection routine owned by the team."
+      },
+      links: {
+        fr: [["services/suivi-evaluation.html", "Suivi-évaluation"], ["methodes/cockpit-dirigeant.html", "Cockpit dirigeant"]],
+        en: [["en/services/suivi-evaluation.html", "Monitoring and evaluation"], ["en/methods/cockpit-dirigeant.html", "Executive Cockpit"]]
+      }
+    },
+    {
+      id: "reorg",
+      kw: ["reorganisation", "réorganisation", "fusion", "scission", "transfert", "siege", "siège", "reorganisation", "merger", "restructuring"],
+      a: {
+        fr: "Nous accompagnons les fusions, scissions et transferts de siège : gouvernance, répartition des rôles, processus et conformité. L’objectif est que la nouvelle organisation décide plus vite, pas qu’elle ait un nouvel organigramme.",
+        en: "We support mergers, splits and head-office transfers: governance, role allocation, processes and compliance. The aim is a new organisation that decides faster, not just a new org chart."
+      },
+      links: {
+        fr: [["services/reorganisation-institutionnelle.html", "Réorganisation institutionnelle"]],
+        en: [["en/services/reorganisation-institutionnelle.html", "Institutional reorganisation"]]
+      }
+    },
+    {
+      id: "assistant",
+      kw: ["robot", "assistant", "chatbot", "intelligence artificielle", "qui es-tu", "who are you"],
+      a: {
+        fr: "Je suis l’assistant GoHUB. Je réponds à partir du contenu du site et, lorsque l’IA est activée, je peux reformuler et préciser. Pour un avis ferme, le cabinet reste la seule source.",
+        en: "I am the GoHUB assistant. I answer from the site content and, when AI is enabled, I can rephrase and add detail. For a firm opinion, the firm remains the only source."
+      },
+      links: {
+        fr: [["contact.html", "Parler au cabinet"]],
+        en: [["en/contact.html", "Talk to the firm"]]
+      }
+    }
+  ];
+
+  function findEntry(q) {
+    var n = norm(q);
+    if (!n) return null;
+    var best = null, bestScore = 0;
+    FAQ.forEach(function (e) {
+      var score = 0;
+      e.kw.forEach(function (k) {
+        var nk = norm(k);
+        if (nk && n.indexOf(nk) !== -1) score += Math.min(3, nk.split(" ").length + 1);
+      });
+      if (score > bestScore) { bestScore = score; best = e; }
+    });
+    return bestScore >= 2 ? best : null;
+  }
+
+  var state = { history: [], busy: false, opened: false };
+  var endpoints = [];
+  if (window.GOHUB_ASSISTANT_ENDPOINT) endpoints.push(window.GOHUB_ASSISTANT_ENDPOINT);
+  endpoints.push("/api/chat", "/.netlify/functions/chat");
+  endpoints = endpoints.filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+
+  function askAI(text) {
+    if (!navigator.onLine || !endpoints.length) return Promise.resolve(null);
+    var primary = findEntry(text);
+    var pool = primary ? [primary].concat(FAQ.filter(function (e) { return e !== primary; }).slice(0, 2)) : FAQ.slice(0, 3);
+    var context = pool.map(function (e) {
+      return "Topic: " + e.kw[0] + "\nAnswer: " + e.a[LANG];
+    }).join("\n\n");
+    var body = {
+      lang: LANG,
+      page: location.pathname,
+      context: context,
+      messages: state.history.slice(-8)
+    };
+    var i = 0;
+    function next() {
+      if (i >= endpoints.length) return Promise.resolve(null);
+      var ep = endpoints[i++];
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 7000);
+      return fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: ctrl.signal
+      }).then(function (r) {
+        clearTimeout(timer);
+        if (!r.ok) return next();
+        return r.json().then(function (d) {
+          return d && typeof d.answer === "string" && d.answer.trim() ? d.answer.trim() : next();
+        });
+      }).catch(function () { clearTimeout(timer); return next(); });
+    }
+    return next();
+  }
+
+  var wrap = document.createElement("div");
+  wrap.className = "gh-assistant";
+  wrap.innerHTML =
+    '<button class="gh-launcher" type="button" aria-label="' + esc(T.open) + '" aria-expanded="false">' +
+      '<img src="' + esc(ASSETS + "head.webp") + '" alt="" width="66" height="66">' +
+      '<span class="gh-launcher__label">' + esc(T.launcher) + '</span>' +
+    '</button>' +
+    '<section class="gh-panel" role="dialog" aria-label="' + esc(T.title) + '" aria-modal="false" hidden>' +
+      '<header class="gh-head">' +
+        '<img class="gh-avatar" src="' + esc(ASSETS + "profile.webp") + '" alt="" width="38" height="38">' +
+        '<div class="gh-head__text"><strong>' + esc(T.title) + '</strong><span>' + esc(T.sub) + '</span></div>' +
+        '<button class="gh-close" type="button" aria-label="' + esc(T.close) + '">×</button>' +
+      '</header>' +
+      '<div class="gh-messages" role="log" aria-live="polite"></div>' +
+      '<div class="gh-chips"></div>' +
+      '<form class="gh-form">' +
+        '<label class="sr-only" for="gh-input">' + esc(T.placeholder) + '</label>' +
+        '<input id="gh-input" class="gh-input" type="text" autocomplete="off" placeholder="' + esc(T.placeholder) + '" maxlength="500">' +
+        '<button class="gh-send" type="submit" aria-label="' + esc(T.send) + '">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>' +
+        '</button>' +
+      '</form>' +
+      '<p class="gh-note">' + esc(T.note) + ' <a href="' + esc(rootLink(LANG === "en" ? "en/contact.html" : "contact.html")) + '">' + esc(T.contact) + '</a></p>' +
+    '</section>';
+  document.body.appendChild(wrap);
+
+  var launcher = wrap.querySelector(".gh-launcher");
+  var panel = wrap.querySelector(".gh-panel");
+  var messages = wrap.querySelector(".gh-messages");
+  var chips = wrap.querySelector(".gh-chips");
+  var form = wrap.querySelector(".gh-form");
+  var input = wrap.querySelector(".gh-input");
+  var closeBtn = wrap.querySelector(".gh-close");
+  var typing = null;
+
+  function scroll() { messages.scrollTop = messages.scrollHeight; }
+  function add(role, html) {
+    var el = document.createElement("div");
+    el.className = "gh-msg gh-msg--" + role;
+    el.innerHTML = html;
+    messages.appendChild(el);
+    scroll();
+    return el;
+  }
+  function addUser(text) {
+    add("user", "<p>" + esc(text).replace(/\n/g, "<br>") + "</p>");
+    state.history.push({ role: "user", content: text });
+  }
+  function addBot(html, plain) {
+    add("bot", html);
+    if (plain) state.history.push({ role: "assistant", content: plain });
+  }
+  function setTyping(on) {
+    if (on) {
+      if (typing) return;
+      typing = add("bot", '<div class="gh-typing"><img src="' + esc(ASSETS + "walk.webp") + '" alt="" width="30" height="42"><span class="gh-dots"><i></i><i></i><i></i></span><em>' + esc(T.thinking) + '</em></div>');
+    } else if (typing) {
+      typing.remove();
+      typing = null;
+    }
+  }
+  function renderChips(list) {
+    chips.innerHTML = "";
+    list.forEach(function (label) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "gh-chip";
+      b.textContent = label;
+      b.addEventListener("click", function () { send(label); });
+      chips.appendChild(b);
+    });
+  }
+  function fallbackHTML() {
+    return '<p>' + esc(T.fallback) + '</p><div class="gh-links"><a href="' + esc(rootLink(LANG === "en" ? "en/contact.html" : "contact.html")) + '">' + esc(T.contact) + ' <span aria-hidden="true">→</span></a></div>';
+  }
+  function send(text) {
+    var q = String(text || "").trim();
+    if (!q || state.busy) return;
+    state.busy = true;
+    input.value = "";
+    chips.innerHTML = "";
+    addUser(q);
+    setTyping(true);
+    var n = norm(q);
+    if (/^(bonjour|salut|hello|hi|bonsoir|good morning|good evening)\b/.test(n)) {
+      setTimeout(function () {
+        setTyping(false);
+        addBot("<p>" + esc(T.greeting) + "</p>");
+        renderChips(T.chips);
+        state.busy = false;
+      }, 350);
+      return;
+    }
+    if (/\b(merci|thank you|thanks)\b/.test(n)) {
+      setTimeout(function () {
+        setTyping(false);
+        addBot("<p>" + (LANG === "en" ? "With pleasure. If you want a firm answer, write to us." : "Avec plaisir. Pour une réponse ferme, écrivez-nous.") + "</p>");
+        state.busy = false;
+      }, 300);
+      return;
+    }
+    askAI(q).then(function (ai) {
+      setTyping(false);
+      if (ai) {
+        addBot("<p>" + esc(ai).replace(/\n/g, "<br>") + "</p>", ai);
+      } else {
+        var entry = findEntry(q);
+        if (entry) {
+          addBot(answerHTML(entry), entry.a[LANG]);
+        } else {
+          addBot(fallbackHTML(), T.fallback);
+        }
+      }
+      state.busy = false;
+    });
+  }
+
+  function open() {
+    if (state.opened) { panel.hidden = false; }
+    panel.hidden = false;
+    requestAnimationFrame(function () { panel.classList.add("is-open"); });
+    launcher.setAttribute("aria-expanded", "true");
+    launcher.classList.add("is-open");
+    if (!state.opened) {
+      state.opened = true;
+      addBot("<p>" + esc(T.greeting) + "</p>");
+      renderChips(T.chips);
+    }
+    setTimeout(function () { input.focus(); }, 180);
+  }
+  function close() {
+    panel.classList.remove("is-open");
+    launcher.classList.remove("is-open");
+    launcher.setAttribute("aria-expanded", "false");
+    setTimeout(function () { if (!panel.classList.contains("is-open")) panel.hidden = true; }, 220);
+  }
+  launcher.addEventListener("click", function () {
+    if (panel.classList.contains("is-open")) close(); else open();
+  });
+  closeBtn.addEventListener("click", close);
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    send(input.value);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && panel.classList.contains("is-open")) close();
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".gh-chip")) return;
+    if (panel.classList.contains("is-open") && !wrap.contains(e.target)) close();
+  });
+})();

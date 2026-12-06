@@ -376,3 +376,16 @@ document.querySelectorAll(".team-modal").forEach(function (d) {
   });
   d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
 });
+
+// Load the GoHUB assistant widget (FAQ + optional AI) without hard-coding page depth.
+(function () {
+  try {
+    if (window.__GOHUB_ASSISTANT__ || document.querySelector(".gh-assistant")) return;
+    var self = document.currentScript;
+    if (!self) return;
+    var s = document.createElement("script");
+    s.src = new URL("assistant.js?v=4.8", self.src).href;
+    s.defer = true;
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
