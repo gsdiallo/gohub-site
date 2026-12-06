@@ -2305,3 +2305,44 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 
 /* Ancre de la section zone, sous l'en-tete fixe */
 #zone { scroll-margin-top: 96px; }
+
+/* Portraits détourés : personnes flottantes, sans cadre ni fond */
+.team-card { align-items: center; }
+.team-card__photo {
+  width: 240px;
+  height: 330px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  display: block;
+  cursor: zoom-in;
+}
+.team-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 20px 24px rgba(15, 23, 42, 0.22));
+  transition: transform .35s ease, filter .35s ease;
+}
+.team-card__photo:hover img,
+.team-card__photo:focus-visible img {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 30px 32px rgba(15, 23, 42, 0.26));
+}
+.team-modal__photo {
+  background: none;
+  border: 0;
+}
+.team-modal__photo img {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 30px rgba(15, 23, 42, 0.25));
+}
+@media (max-width: 900px) { .team-card__photo { width: 200px; height: 275px; } }
+@media (max-width: 560px) { .team-card__photo { width: 190px; height: 255px; } }
+
