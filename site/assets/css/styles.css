@@ -2303,3 +2303,5 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   .zone__map { max-width: none; }
 }
 
+/* Ancre de la section zone, sous l'en-tete fixe */
+#zone { scroll-margin-top: 96px; }

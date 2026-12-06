@@ -124,11 +124,11 @@
       id: "zones",
       kw: ["zone", "zones", "pays", "au senegal", "au sénégal", "afrique de l ouest", "etranger", "étranger", "hors du senegal", "hors du sénégal", "ou etes", "où êtes", "intervenez", "outside senegal", "where are you", "do you work outside", "abroad", "country"],
       a: {
-        fr: "Le cabinet est basé à Dakar et intervient au Sénégal, en Afrique de l’Ouest et à distance. Les missions hors du Sénégal se font avec un cadrage préalable et, si besoin, un partenaire local.",
-        en: "The firm is based in Dakar and works in Senegal, West Africa and remotely. Assignments outside Senegal are scoped in advance and, when needed, delivered with a local partner."
+        fr: "Nous intervenons prioritairement au Sénégal, en Gambie et en Guinée-Bissau, depuis notre base de Dakar ; les missions se déroulent sur site. Une extension vers les pays voisins est envisagée à court terme, au rythme des demandes.",
+        en: "We work primarily in Senegal, The Gambia and Guinea-Bissau. The firm is based in Dakar; assignments are delivered on site with a single point of contact in Dakar. An extension to neighbouring countries is planned in the near term, as demand arises."
       },
       links: {
-        fr: [["contact.html", "Parler de votre zone"]],
+        fr: [["index.html#zone", "Voir la carte des pays"], ["contact.html", "Parler de votre zone"]],
         en: [["en/contact.html", "Discuss your location"]]
       }
     },
@@ -148,8 +148,8 @@
       id: "team",
       kw: ["equipe", "équipe", "fondateur", "gorgui", "awa", "papa", "ndeye", "qui", "team", "founder", "who", "people"],
       a: {
-        fr: "L’équipe réunit Gorgui Sène Diallo (PDG et fondateur), Awa Souleye (associée, marketing et clientèle), Papa Alassane Ndiaye (associé, financement, réseaux et compliance) et Ndeye Seynabou Diallo (administration et qualité).",
-        en: "The team brings together Gorgui Sène Diallo (CEO and founder), Awa Souleye (partner, marketing and clients), Papa Alassane Ndiaye (partner, funding, networks and compliance) and Ndeye Seynabou Diallo (administration and quality)."
+        fr: "L’équipe réunit Gorgui Sène Diallo (PDG et fondateur), Awa Ndiaye-Diallo (associée, marketing et clientèle), Papa Alassane Ndiaye (associé, financement, réseaux et compliance) et Ndeye Seynabou Diallo (administration et qualité).",
+        en: "The team brings together Gorgui Sène Diallo (CEO and founder), Awa Ndiaye-Diallo (partner, marketing and clients), Papa Alassane Ndiaye (partner, funding, networks and compliance) and Ndeye Seynabou Diallo (administration and quality)."
       },
       links: {
         fr: [["a-propos/equipe.html", "Voir l’équipe"], ["a-propos/fondateur.html", "Le fondateur"]],
