@@ -2374,3 +2374,13 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   .gh-panel .gh-head { padding-left: 22px; }
 }
 
+/* Raby — figure affichee a 202 px, images en double definition */
+.gh-launcher { width: 168px; height: 202px; }
+.gh-launcher img { width: auto; height: 202px; max-width: 168px; }
+.gh-launcher__label { left: 176px; bottom: 96px; }
+@media (max-width: 720px) {
+  .gh-launcher { width: 138px; height: 166px; }
+  .gh-launcher img { height: 166px; max-width: 138px; }
+  .gh-launcher__label { left: 146px; bottom: 78px; }
+}
+

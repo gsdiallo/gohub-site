@@ -359,7 +359,7 @@
     if (KB_READY) { if (done) done(); return; }
     KB_READY = true;
     var s = document.createElement("script");
-    s.src = new URL("assets/js/assistant-kb.js?v=6.10", ROOT).href;
+    s.src = new URL("assets/js/assistant-kb.js?v=6.11", ROOT).href;
     s.async = true;
     s.onload = function () { buildIndex(); if (done) done(); };
     s.onerror = function () { buildIndex(); if (done) done(); };
@@ -380,7 +380,8 @@
         links: (e.l || []).map(function (paire) { return [paire[0], paire[1]]; }),
         weight: e.w || 1,
         keys: (e.k || []).map(function (k) { return tokens(k); }).reduce(function (a, b) { return a.concat(b); }, []),
-        anchors: (e.a || []).map(function (k) { return tokens(k); }).reduce(function (a, b) { return a.concat(b); }, [])
+        anchors: ((e.a && e.a.length ? e.a : (e.k && e.k.length ? e.k.slice(0, 1) : [])))
+          .map(function (k) { return tokens(k); }).reduce(function (a, b) { return a.concat(b); }, [])
       };
     });
     FAQ.forEach(function (e) {
@@ -415,6 +416,7 @@
   }
   function scoreEntry(e, qTokens) {
     var touches = 0;
+    var ancres = 0;
     var score = 0;
     qTokens.forEach(function (m) {
       var touche = 0;
@@ -428,11 +430,12 @@
         else if (e.keys.some(function (x) { return x.indexOf(prefixe) === 0; })) touche = 2.2;
         else if (e.body.some(function (x) { return x.indexOf(prefixe) === 0; })) touche = 0.5;
       }
+      if (touche === 7) ancres += 1;
       if (touche > 0) touches += 1;
       var generique = (DF[m] || 0) > (INDEX.length * 0.28);
       score += touche * idf(m) * (generique ? 0.18 : 1);
     });
-    return { s: score * (e.weight || 1), n: touches };
+    return { s: score * (e.weight || 1), n: touches, a: ancres };
   }
 
   /* Routage par intention : une regle explicite par sujet frequent.
@@ -490,32 +493,43 @@
   function matchEntry(q) {
     if (!INDEX.length) buildIndex();
     var plat = norm(q);
-    for (var i = 0; i < ROUTES.length; i++) {
-      if (ROUTES[i][0].test(plat)) {
-        var cible = findRoute(ROUTES[i][1]);
-        if (cible) return pack(cible);
-      }
-    }
     var qTokens = tokens(q);
+    /* Le routage par intention ne sert que les questions courtes, et l'on retient
+       le motif qui apparait le plus tot : « comment structurer la gouvernance
+       d'une cooperative » doit parler gouvernance, pas secteurs. */
+    if (qTokens.length <= 5) {
+      var meilleur = null, position = Infinity;
+      for (var i = 0; i < ROUTES.length; i++) {
+        var m = ROUTES[i][0].exec(plat);
+        if (!m) continue;
+        var cible = findRoute(ROUTES[i][1]);
+        if (!cible) continue;
+        if (m.index < position) { position = m.index; meilleur = cible; }
+      }
+      if (meilleur) return pack(meilleur);
+    }
     if (!qTokens.length) return null;
     var classement = INDEX.map(function (e) {
       var r = scoreEntry(e, qTokens);
-      return { e: e, s: r.s, n: r.n };
-    }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; });
+      return { e: e, s: r.s, n: r.n, a: r.a };
+    }).filter(function (x) { return x.s > 0; }).sort(function (a, b) {
+      if ((b.a > 0) !== (a.a > 0)) return (b.a > 0) - (a.a > 0);
+      return b.s - a.s;
+    });
     if (!classement.length) return null;
     var premier = classement[0];
     var seuil = 2.2;
     var minimum = qTokens.length <= 2 ? 1 : 2;
-    if (premier.s < seuil || premier.n < minimum) return null;
+    if (premier.s < seuil || (premier.n < minimum && !premier.a)) return null;
 
     // Un mot rare de la question qui ne figure nulle part = hors sujet.
-    var inconnu = qTokens.some(function (m) {
-      if (idf(m) < 4.0) return false;
+    var rares = qTokens.filter(function (m) { return idf(m) >= 4.0; });
+    var inconnus = rares.filter(function (m) {
       return !INDEX.some(function (e) {
         return e.titleTokens.indexOf(m) !== -1 || e.keys.indexOf(m) !== -1 || e.body.indexOf(m) !== -1;
       });
     });
-    if (inconnu) return null;
+    if (rares.length && inconnus.length / rares.length > 0.5) return null;
 
     // Le mot le plus rare de la question commande le choix final.
     var focus = qTokens.slice().sort(function (a, b) { return idf(b) - idf(a); })[0];
@@ -737,12 +751,15 @@
     chips.innerHTML = "";
     addUser(q);
     setTyping(true);
+    if (q.length > 90) setFigure("reading");
     var n = norm(q);
     if (/^(bonjour|salut|hello|hi|bonsoir|good morning|good evening)\b/.test(n)) {
       setTimeout(function () {
         setTyping(false);
         addBot("<p>" + esc(T.greeting) + "</p>");
         renderChips(T.chips);
+        setFigure("answering");
+        setTimeout(settleFigure, 2200);
         state.busy = false;
       }, 350);
       return;
@@ -751,6 +768,8 @@
       setTimeout(function () {
         setTyping(false);
         addBot("<p>" + (LANG === "en" ? "With pleasure. If you want a firm answer, write to us." : "Avec plaisir. Pour une réponse ferme, écrivez-nous.") + "</p>");
+        setFigure("answering");
+        setTimeout(settleFigure, 2200);
         state.busy = false;
       }, 300);
       return;
@@ -767,6 +786,8 @@
           addBot(fallbackHTML(), T.fallback);
         }
       }
+      setFigure("answering");
+      setTimeout(settleFigure, 2400);
       state.busy = false;
     });
   }
@@ -823,6 +844,13 @@
   document.addEventListener("click", function (e) {
     if (e.target && e.target.closest && e.target.closest(".gh-chip")) return;
     if (panel.classList.contains("is-open") && !wrap.contains(e.target)) close();
+  });
+  input.addEventListener("input", function () {
+    if (!input.value.trim()) return;
+    setFigure("writing");
+  });
+  input.addEventListener("blur", function () {
+    setTimeout(function () { if (!input.value.trim()) settleFigure(); }, 1200);
   });
   launcher.addEventListener("mouseenter", wake);
   launcher.addEventListener("focus", wake);
