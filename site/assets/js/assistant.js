@@ -359,7 +359,7 @@
     if (KB_READY) { if (done) done(); return; }
     KB_READY = true;
     var s = document.createElement("script");
-    s.src = new URL("assets/js/assistant-kb.js?v=6.11", ROOT).href;
+    s.src = new URL("assets/js/assistant-kb.js?v=6.12", ROOT).href;
     s.async = true;
     s.onload = function () { buildIndex(); if (done) done(); };
     s.onerror = function () { buildIndex(); if (done) done(); };
@@ -380,8 +380,7 @@
         links: (e.l || []).map(function (paire) { return [paire[0], paire[1]]; }),
         weight: e.w || 1,
         keys: (e.k || []).map(function (k) { return tokens(k); }).reduce(function (a, b) { return a.concat(b); }, []),
-        anchors: ((e.a && e.a.length ? e.a : (e.k && e.k.length ? e.k.slice(0, 1) : [])))
-          .map(function (k) { return tokens(k); }).reduce(function (a, b) { return a.concat(b); }, [])
+        anchors: (e.a || []).map(function (k) { return tokens(k); }).reduce(function (a, b) { return a.concat(b); }, [])
       };
     });
     FAQ.forEach(function (e) {
@@ -512,14 +511,13 @@
     var classement = INDEX.map(function (e) {
       var r = scoreEntry(e, qTokens);
       return { e: e, s: r.s, n: r.n, a: r.a };
-    }).filter(function (x) { return x.s > 0; }).sort(function (a, b) {
-      if ((b.a > 0) !== (a.a > 0)) return (b.a > 0) - (a.a > 0);
-      return b.s - a.s;
-    });
+    }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; });
     if (!classement.length) return null;
     var premier = classement[0];
     var seuil = 2.2;
-    var minimum = qTokens.length <= 2 ? 1 : 2;
+    // Une phrase longue ne repettera pas le mot du sujet : on se contente d'une correspondance,
+    // mais le veto des mots inconnus reste, lui, pour refuser le hors sujet.
+    var minimum = qTokens.length <= 5 ? (qTokens.length <= 2 ? 1 : 2) : 1;
     if (premier.s < seuil || (premier.n < minimum && !premier.a)) return null;
 
     // Un mot rare de la question qui ne figure nulle part = hors sujet.
@@ -529,7 +527,9 @@
         return e.titleTokens.indexOf(m) !== -1 || e.keys.indexOf(m) !== -1 || e.body.indexOf(m) !== -1;
       });
     });
-    if (rares.length && inconnus.length / rares.length > 0.5) return null;
+    // Un mot inconnu ne disqualifie pas une question dont le sujet est clairement reconnu.
+    var confiance = qTokens.length > 5 && premier.s >= 6;
+    if (rares.length && inconnus.length / rares.length > 0.5 && !confiance) return null;
 
     // Le mot le plus rare de la question commande le choix final.
     var focus = qTokens.slice().sort(function (a, b) { return idf(b) - idf(a); })[0];
