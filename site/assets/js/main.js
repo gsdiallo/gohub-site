@@ -384,7 +384,7 @@ document.querySelectorAll(".team-modal").forEach(function (d) {
     var self = document.currentScript;
     if (!self) return;
     var s = document.createElement("script");
-    s.src = new URL("assistant.js?v=5.0", self.src).href;
+    s.src = new URL("assistant.js?v=5.5", self.src).href;
     s.defer = true;
     document.head.appendChild(s);
   } catch (e) {}

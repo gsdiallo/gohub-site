@@ -1922,24 +1922,24 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 }
 .gh-launcher {
   position: relative;
-  width: 74px;
-  height: 94px;
-  padding: 4px;
-  border: 1px solid rgba(193, 134, 82, .5);
-  border-radius: 18px;
-  background: var(--paper, #fff);
-  box-shadow: 0 14px 42px rgba(15, 23, 42, .24);
+  width: 104px;
+  height: 136px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   display: grid;
-  place-items: center;
+  place-items: end center;
   cursor: pointer;
-  transition: transform .25s ease, box-shadow .25s ease;
+  transition: transform .25s ease;
 }
-.gh-launcher:hover { transform: translateY(-2px); box-shadow: 0 18px 50px rgba(15, 23, 42, .3); }
-.gh-launcher img { width: 64px; height: 84px; object-fit: contain; border-radius: 0; background: transparent; display: block; }
+.gh-launcher:hover { transform: translateY(-3px); }
+.gh-launcher img { width: 100px; height: 132px; object-fit: contain; border-radius: 0; background: transparent; display: block; filter: drop-shadow(0 12px 18px rgba(15, 23, 42, .42)) drop-shadow(0 0 1px rgba(246, 249, 252, .55)); animation: gh-breathe 4.6s ease-in-out infinite; }
 .gh-launcher__label {
   position: absolute;
-  right: 82px;
-  bottom: 32px;
+  right: 112px;
+  bottom: 58px;
   white-space: nowrap;
   background: var(--ink, #0F172A);
   color: var(--sand, #F6F9FC);
@@ -1954,9 +1954,9 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .gh-panel {
   position: fixed;
   right: 22px;
-  bottom: 130px;
+  bottom: 172px;
   width: min(392px, calc(100vw - 28px));
-  height: min(620px, calc(100vh - 152px));
+  height: min(620px, calc(100vh - 194px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1981,14 +1981,15 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   flex: none;
 }
 .gh-avatar {
-  width: 34px;
-  height: 56px;
-  border-radius: 8px;
+  width: 40px;
+  height: 62px;
+  border-radius: 10px;
   object-fit: contain;
   object-position: center;
   background: var(--paper, #fff);
   padding: 2px;
   border: 1px solid rgba(246, 249, 252, .35);
+  cursor: pointer;
 }
 .gh-head__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .gh-head__text strong { font-family: var(--font-body, "Inter", sans-serif); font-size: .84rem; font-weight: 600; letter-spacing: .01em; color: var(--sand, #F6F9FC); }
@@ -2058,10 +2059,10 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .gh-note a { color: var(--ochre-deep, #9a6438); text-decoration: underline; }
 @media (max-width: 560px) {
   .gh-assistant { right: 12px; bottom: 12px; }
-  .gh-launcher { width: 62px; height: 82px; border-radius: 16px; }
-  .gh-launcher img { width: 54px; height: 74px; }
+  .gh-launcher { width: 84px; height: 114px; }
+  .gh-launcher img { width: 80px; height: 110px; }
   .gh-launcher__label { display: none; }
-  .gh-panel { right: 10px; left: 10px; bottom: 108px; width: auto; height: min(72vh, 560px); border-radius: 16px; }
+  .gh-panel { right: 10px; left: 10px; bottom: 136px; width: auto; height: min(72vh, 560px); border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gh-launcher, .gh-panel, .gh-launcher__label, .gh-dots i { transition: none; animation: none; }
@@ -2069,7 +2070,8 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 
 /* The robot dozes after 30s without interaction; any movement or click wakes it. */
 .gh-launcher img { transition: filter .35s ease, transform .35s ease; }
-.gh-launcher.is-resting img { filter: grayscale(.35) brightness(.9); transform: scale(.94); }
+.gh-launcher.is-greeting img { animation: gh-greet .85s ease; }
+.gh-launcher.is-resting img { animation: none; filter: grayscale(.2) brightness(.92) drop-shadow(0 10px 14px rgba(15, 23, 42, .38)); transform: scale(.96); }
 .gh-launcher.is-resting .gh-launcher__label { opacity: 0; transform: translateX(6px); pointer-events: none; }
 .gh-launcher::after {
   content: "z z";
@@ -2093,4 +2095,7 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 @keyframes gh-sleep { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) {
   .gh-launcher.is-resting::after { animation: none; }
+  .gh-launcher img, .gh-launcher.is-greeting img { animation: none !important; }
 }
+@keyframes gh-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes gh-greet { 0% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-4px) rotate(-1.2deg); } 60% { transform: translateY(-2px) rotate(1deg); } 100% { transform: translateY(0) rotate(0); } }

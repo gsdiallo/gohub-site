@@ -1,11 +1,11 @@
-# GoHUB assistant — FAQ + AI
+# GoHUB Virtual Executive Assistant — FAQ + AI
 
-The assistant is a floating robot widget loaded on every page. It always works in **FAQ mode**. If an AI endpoint is configured, it tries AI first and falls back to the FAQ.
+The Virtual Executive Assistant is a floating widget loaded on every page. She is shown full-body with a transparent background and switches pose with her state (standing, walking, writing, reading, answering, sitting). It always works in **FAQ mode**. If an AI endpoint is configured, it tries AI first and falls back to the FAQ.
 
 ## What is in the box
 
 - `site/assets/js/assistant.js` — widget, bilingual FAQ, retrieval, AI call and fallback.
-- `site/assets/img/robot/` — robot mascot (`head.webp`, `profile.webp`, `assistant.webp`, `walk.webp`).
+- `site/assets/img/assistant/` — full-body states: `standing.webp`, `walking.webp`, `writing.webp`, `reading.webp`, `answering.webp`, `sitting.webp` (transparent backgrounds).
 - `assistant/server.mjs` — local preview server + `/api/chat` AI proxy.
 - `netlify/functions/chat.mjs` — serverless AI proxy for Netlify.
 - `netlify.toml` — publish `site`, functions in `netlify/functions`.
@@ -57,7 +57,7 @@ The widget tries `/api/chat` first, then `/.netlify/functions/chat`. On Netlify 
 - History is capped at 8 messages; answers at ~420 tokens.
 - No chat content is stored by the widget or the proxy.
 - FAQ answers are deterministic and link to the relevant page.
-- The robot dozes after 30 seconds without interaction (z z badge); any mouse movement, tap or click wakes it. The rest delay is 30 s in production.
+- She dozes after 30 seconds without interaction (sitting, z z badge); any mouse movement, tap or click wakes her and opens her self-presentation. The rest delay is 30 s in production.
 - If the API fails, is not configured, or times out, the FAQ answers instead.
 
 ## Updating the FAQ
@@ -80,6 +80,6 @@ Keep one entry per intent; add keywords in both languages. The widget normalises
 
 ## Notes
 
-- The robot images are confirmed for use by the client (generated with Gemini Notebook).
+- The assistant images are confirmed for use by the client (generated with Gemini Notebook).
 - For production, review the AI answers and add a rate limit at the edge if the traffic grows.
 - The assistant is bilingual according to `<html lang="fr|en">`; the French pages and the English pages each get their own labels and links.

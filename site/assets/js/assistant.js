@@ -6,16 +6,16 @@
   var LANG = (document.documentElement.lang || "fr").toLowerCase().indexOf("en") === 0 ? "en" : "fr";
   var SCRIPT = document.currentScript;
   var ROOT = SCRIPT ? new URL("../../", SCRIPT.src).href : "/";
-  var ASSETS = new URL("assets/img/robot/", ROOT).href;
+  var ASSETS = new URL("assets/img/assistant/", ROOT).href;
 
   var T = {
     fr: {
-      title: "Assistant GoHUB",
-      sub: "Services, méthodes, contact",
-      launcher: "Une question ?",
-      open: "Ouvrir l’assistant GoHUB",
+      title: "Assistante de Direction",
+      sub: "Virtuelle · GoHUB",
+      launcher: "Je me présente",
+      open: "Ouvrir l’Assistante de Direction Virtuelle de GoHUB",
       close: "Fermer",
-      greeting: "Bonjour, je suis l’assistant GoHUB. Je peux vous orienter sur nos services, nos méthodes, le diagnostic flash ou le contact.",
+      greeting: "<p><strong>Bonjour, je suis l’Assistante de Direction Virtuelle de GoHUB.</strong></p><p>Je réponds à vos questions sur nos services, nos méthodes, le diagnostic flash, les délais, les zones et le contact. Je peux aussi vous orienter vers la bonne page.</p>",
       placeholder: "Posez votre question…",
       send: "Envoyer",
       note: "Réponses indicatives. Ne partagez pas de données sensibles. Pour un engagement, écrivez-nous.",
@@ -30,12 +30,12 @@
       ]
     },
     en: {
-      title: "GoHUB assistant",
-      sub: "Services, methods, contact",
-      launcher: "A question?",
-      open: "Open the GoHUB assistant",
+      title: "Executive Assistant",
+      sub: "Virtual · GoHUB",
+      launcher: "Meet me",
+      open: "Open GoHUB’s Virtual Executive Assistant",
       close: "Close",
-      greeting: "Hello, I’m the GoHUB assistant. I can point you to our services, our methods, the flash diagnostic or the contact page.",
+      greeting: "<p><strong>Hello, I’m GoHUB’s Virtual Executive Assistant.</strong></p><p>I answer questions about our services, methods, flash diagnostic, timelines, coverage and contact. I can also point you to the right page.</p>",
       placeholder: "Ask your question…",
       send: "Send",
       note: "Indicative answers. Do not share sensitive data. For a commitment, write to us.",
@@ -302,10 +302,10 @@
     },
     {
       id: "assistant",
-      kw: ["robot", "assistant", "chatbot", "intelligence artificielle", "qui es-tu", "who are you"],
+      kw: ["assistante", "assistant", "assistante de direction", "avatar", "qui es-tu", "qui etes-vous", "who are you", "what are you"],
       a: {
-        fr: "Je suis l’assistant GoHUB. Je réponds à partir du contenu du site et, lorsque l’IA est activée, je peux reformuler et préciser. Pour un avis ferme, le cabinet reste la seule source.",
-        en: "I am the GoHUB assistant. I answer from the site content and, when AI is enabled, I can rephrase and add detail. For a firm opinion, the firm remains the only source."
+        fr: "Je suis l’Assistante de Direction Virtuelle de GoHUB. Je réponds à partir du contenu du site et, lorsque l’IA est activée, je peux reformuler et préciser. Pour un avis ferme, le cabinet reste la seule source.",
+        en: "I am GoHUB’s Virtual Executive Assistant. I answer from the site content and, when AI is enabled, I can rephrase and add detail. For a firm opinion, the firm remains the only source."
       },
       links: {
         fr: [["contact.html", "Parler au cabinet"]],
@@ -374,12 +374,12 @@
   wrap.className = "gh-assistant";
   wrap.innerHTML =
     '<button class="gh-launcher" type="button" aria-label="' + esc(T.open) + '" aria-expanded="false">' +
-      '<img src="' + esc(ASSETS + "full.webp") + '" alt="" width="58" height="96">' +
+      '<img src="' + esc(ASSETS + "standing.webp?v=6") + '" alt="" width="92" height="120">' +
       '<span class="gh-launcher__label">' + esc(T.launcher) + '</span>' +
     '</button>' +
     '<section class="gh-panel" role="dialog" aria-label="' + esc(T.title) + '" aria-modal="false" hidden>' +
       '<header class="gh-head">' +
-        '<img class="gh-avatar" src="' + esc(ASSETS + "full.webp") + '" alt="" width="34" height="56">' +
+        '<img class="gh-avatar" src="' + esc(ASSETS + "standing.webp?v=6") + '" alt="" width="40" height="62">' +
         '<div class="gh-head__text"><strong>' + esc(T.title) + '</strong><span>' + esc(T.sub) + '</span></div>' +
         '<button class="gh-close" type="button" aria-label="' + esc(T.close) + '">×</button>' +
       '</header>' +
@@ -404,6 +404,27 @@
   var input = wrap.querySelector(".gh-input");
   var closeBtn = wrap.querySelector(".gh-close");
   var typing = null;
+  var launcherImg = wrap.querySelector(".gh-launcher img");
+  var avatarImg = wrap.querySelector(".gh-avatar");
+
+  function setFigure(name) {
+    var src = ASSETS + name + ".webp?v=6";
+    if (launcherImg && launcherImg.getAttribute("src") !== src) launcherImg.src = src;
+    if (avatarImg && avatarImg.getAttribute("src") !== src) avatarImg.src = src;
+  }
+  function settleFigure() {
+    if (panel.classList.contains("is-open") && !launcher.classList.contains("is-resting")) {
+      setFigure("standing");
+    }
+  }
+  function presentAgain() {
+    setFigure("answering");
+    launcher.classList.add("is-greeting");
+    setTimeout(function () { launcher.classList.remove("is-greeting"); }, 900);
+    messages.scrollTo({ top: 0, behavior: "smooth" });
+    input.focus();
+    setTimeout(settleFigure, 900);
+  }
 
   var REST_MS = Number(window.GOHUB_ASSISTANT_REST_MS) > 0 ? Number(window.GOHUB_ASSISTANT_REST_MS) : 30000;
   var restTimer = null;
@@ -415,11 +436,13 @@
       if (panel.classList.contains("is-open")) return;
       launcher.classList.add("is-resting");
       launcher.setAttribute("aria-label", T.open + REST_LABEL);
+      setFigure("sitting");
     }, REST_MS);
   }
   function wake() {
     launcher.classList.remove("is-resting");
     launcher.setAttribute("aria-label", T.open);
+    setFigure("standing");
     scheduleRest();
   }
 
@@ -443,10 +466,13 @@
   function setTyping(on) {
     if (on) {
       if (typing) return;
-      typing = add("bot", '<div class="gh-typing"><img src="' + esc(ASSETS + "walk.webp") + '" alt="" width="30" height="42"><span class="gh-dots"><i></i><i></i><i></i></span><em>' + esc(T.thinking) + '</em></div>');
+      setFigure("writing");
+      typing = add("bot", '<div class="gh-typing"><img src="' + esc(ASSETS + "writing.webp?v=6") + '" alt="" width="30" height="42"><span class="gh-dots"><i></i><i></i><i></i></span><em>' + esc(T.thinking) + '</em></div>');
     } else if (typing) {
       typing.remove();
       typing = null;
+      setFigure("answering");
+      setTimeout(settleFigure, 900);
     }
   }
   function renderChips(list) {
@@ -507,6 +533,7 @@
 
   function open() {
     wake();
+    setFigure("walking");
     if (state.opened) { panel.hidden = false; }
     panel.hidden = false;
     requestAnimationFrame(function () { panel.classList.add("is-open"); });
@@ -514,21 +541,36 @@
     launcher.classList.add("is-open");
     if (!state.opened) {
       state.opened = true;
-      addBot("<p>" + esc(T.greeting) + "</p>");
+      setFigure("answering");
+      launcher.classList.add("is-greeting");
+      setTimeout(function () { launcher.classList.remove("is-greeting"); }, 900);
+      addBot(T.greeting);
+      messages.scrollTop = 0;
       renderChips(T.chips);
     }
     setTimeout(function () { input.focus(); }, 180);
+    setTimeout(function () { if (panel.classList.contains("is-open")) settleFigure(); }, 650);
   }
   function close() {
     panel.classList.remove("is-open");
     launcher.classList.remove("is-open");
     launcher.setAttribute("aria-expanded", "false");
+    setFigure("standing");
     scheduleRest();
     setTimeout(function () { if (!panel.classList.contains("is-open")) panel.hidden = true; }, 220);
   }
   launcher.addEventListener("click", function () {
-    if (panel.classList.contains("is-open")) close(); else open();
+    if (panel.classList.contains("is-open")) presentAgain(); else open();
   });
+  if (avatarImg) {
+    avatarImg.addEventListener("click", function () { presentAgain(); });
+    avatarImg.setAttribute("role", "button");
+    avatarImg.setAttribute("tabindex", "0");
+    avatarImg.setAttribute("aria-label", T.title + " — " + T.launcher);
+    avatarImg.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); presentAgain(); }
+    });
+  }
   closeBtn.addEventListener("click", close);
   form.addEventListener("submit", function (e) {
     e.preventDefault();
