@@ -405,6 +405,24 @@
   var closeBtn = wrap.querySelector(".gh-close");
   var typing = null;
 
+  var REST_MS = Number(window.GOHUB_ASSISTANT_REST_MS) > 0 ? Number(window.GOHUB_ASSISTANT_REST_MS) : 30000;
+  var restTimer = null;
+  var REST_LABEL = LANG === "en" ? " (resting)" : " (en veille)";
+  function scheduleRest() {
+    clearTimeout(restTimer);
+    if (panel.classList.contains("is-open")) return;
+    restTimer = setTimeout(function () {
+      if (panel.classList.contains("is-open")) return;
+      launcher.classList.add("is-resting");
+      launcher.setAttribute("aria-label", T.open + REST_LABEL);
+    }, REST_MS);
+  }
+  function wake() {
+    launcher.classList.remove("is-resting");
+    launcher.setAttribute("aria-label", T.open);
+    scheduleRest();
+  }
+
   function scroll() { messages.scrollTop = messages.scrollHeight; }
   function add(role, html) {
     var el = document.createElement("div");
@@ -488,6 +506,7 @@
   }
 
   function open() {
+    wake();
     if (state.opened) { panel.hidden = false; }
     panel.hidden = false;
     requestAnimationFrame(function () { panel.classList.add("is-open"); });
@@ -504,6 +523,7 @@
     panel.classList.remove("is-open");
     launcher.classList.remove("is-open");
     launcher.setAttribute("aria-expanded", "false");
+    scheduleRest();
     setTimeout(function () { if (!panel.classList.contains("is-open")) panel.hidden = true; }, 220);
   }
   launcher.addEventListener("click", function () {
@@ -521,4 +541,11 @@
     if (e.target && e.target.closest && e.target.closest(".gh-chip")) return;
     if (panel.classList.contains("is-open") && !wrap.contains(e.target)) close();
   });
+  launcher.addEventListener("mouseenter", wake);
+  launcher.addEventListener("focus", wake);
+  launcher.addEventListener("touchstart", wake, { passive: true });
+  document.addEventListener("mousemove", function () {
+    if (launcher.classList.contains("is-resting")) wake();
+  }, { passive: true });
+  scheduleRest();
 })();

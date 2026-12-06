@@ -2065,3 +2065,31 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 @media (prefers-reduced-motion: reduce) {
   .gh-launcher, .gh-panel, .gh-launcher__label, .gh-dots i { transition: none; animation: none; }
 }
+
+/* The robot dozes after 30s without interaction; any movement or click wakes it. */
+.gh-launcher img { transition: filter .35s ease, transform .35s ease; }
+.gh-launcher.is-resting img { filter: grayscale(.35) brightness(.9); transform: scale(.94); }
+.gh-launcher.is-resting .gh-launcher__label { opacity: 0; transform: translateX(6px); pointer-events: none; }
+.gh-launcher::after {
+  content: "z z";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--paper, #fff);
+  color: var(--ochre-deep, #9a6438);
+  border: 1px solid rgba(193, 134, 82, .35);
+  font-size: .58rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity .3s ease, transform .3s ease;
+  pointer-events: none;
+}
+.gh-launcher.is-resting::after { opacity: 1; transform: none; animation: gh-sleep 2.8s ease-in-out infinite; }
+@keyframes gh-sleep { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .gh-launcher.is-resting::after { animation: none; }
+}

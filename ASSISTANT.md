@@ -57,6 +57,7 @@ The widget tries `/api/chat` first, then `/.netlify/functions/chat`. On Netlify 
 - History is capped at 8 messages; answers at ~420 tokens.
 - No chat content is stored by the widget or the proxy.
 - FAQ answers are deterministic and link to the relevant page.
+- The robot dozes after 30 seconds without interaction (z z badge); any mouse movement, tap or click wakes it. The rest delay is 30 s in production.
 - If the API fails, is not configured, or times out, the FAQ answers instead.
 
 ## Updating the FAQ
