@@ -180,13 +180,18 @@
         <p class="lead">Une note par trimestre : un changement du secteur, ce qu'il change pour les organisations, et une décision à prendre. Pas de contenu promotionnel.</p>
       </div>
       <div>
-        <form class="form" data-form action="#" method="post" novalidate>
+        <form class="form" data-form action="../newsletter.php" method="post" novalidate>
+          <input type="hidden" name="lang" value="fr">
+          <div class="hp" aria-hidden="true">
+            <label for="nl-site">Site</label>
+            <input id="nl-site" name="site" type="text" tabindex="-1" autocomplete="off">
+          </div>
           <div class="field">
             <label for="nl-email" style="color:var(--sand)">Votre adresse e-mail <span class="req">*</span></label>
             <input id="nl-email" name="email" type="email" required placeholder="prenom@organisation.org">
             <span class="field__error">Merci d'indiquer une adresse valide.</span>
           </div>
-          <label class="check" style="color:var(--muted-dark)"><input type="checkbox" required> <span>J'accepte de recevoir la note trimestrielle et je peux me désinscrire à tout moment.</span></label>
+          <label class="check" style="color:var(--muted-dark)"><input type="checkbox" name="consent" value="1" required> <span>J'accepte de recevoir la note trimestrielle et je peux me désinscrire à tout moment.</span></label>
           <div class="form__success" role="status" style="background:rgba(196,136,60,.14);border-color:rgba(196,136,60,.4);color:var(--sand)">Merci. Vous recevrez la prochaine note trimestrielle.</div>
           <button class="btn btn--light" type="submit" data-label="Recevoir la note">Recevoir la note <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg></button>
         </form>

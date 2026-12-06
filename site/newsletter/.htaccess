@@ -1,0 +1,9 @@
+# Interdit l'accès direct au fichier des abonnés.
+# Apache 2.4 (OVH mutualisé)
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
