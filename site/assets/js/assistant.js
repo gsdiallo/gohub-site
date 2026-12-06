@@ -374,12 +374,12 @@
   wrap.className = "gh-assistant";
   wrap.innerHTML =
     '<button class="gh-launcher" type="button" aria-label="' + esc(T.open) + '" aria-expanded="false">' +
-      '<img src="' + esc(ASSETS + "head.webp") + '" alt="" width="66" height="66">' +
+      '<img src="' + esc(ASSETS + "full.webp") + '" alt="" width="58" height="96">' +
       '<span class="gh-launcher__label">' + esc(T.launcher) + '</span>' +
     '</button>' +
     '<section class="gh-panel" role="dialog" aria-label="' + esc(T.title) + '" aria-modal="false" hidden>' +
       '<header class="gh-head">' +
-        '<img class="gh-avatar" src="' + esc(ASSETS + "profile.webp") + '" alt="" width="38" height="38">' +
+        '<img class="gh-avatar" src="' + esc(ASSETS + "full.webp") + '" alt="" width="34" height="56">' +
         '<div class="gh-head__text"><strong>' + esc(T.title) + '</strong><span>' + esc(T.sub) + '</span></div>' +
         '<button class="gh-close" type="button" aria-label="' + esc(T.close) + '">×</button>' +
       '</header>' +
