@@ -2141,3 +2141,33 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   }
 }
 
+/* Cadre du hero : verre depoli (blur renforce) + liste en Inter 300 */
+.hero--sunset .mission-deck.mission-deck--bare {
+  background: rgba(11, 19, 36, .24);
+  border: 1px solid rgba(246, 249, 252, .14);
+  border-radius: 26px;
+  -webkit-backdrop-filter: blur(30px) saturate(1.2);
+  backdrop-filter: blur(30px) saturate(1.2);
+  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(246, 249, 252, .10);
+}
+.hero--sunset .mission-deck.mission-deck--bare::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(246, 249, 252, .06), rgba(11, 19, 36, 0) 38%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero--sunset .mission-deck.mission-deck--bare { background: rgba(11, 19, 36, .72); }
+}
+.hero--sunset .mission-list a {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(1.1rem, 1.6vw, 1.36rem);
+  letter-spacing: .006em;
+  text-shadow: 0 2px 20px rgba(11, 19, 36, .55);
+}
+.hero--sunset .mission-list li:not(.is-active) a { color: rgba(246, 249, 252, .46); }
+.hero--sunset .mission-list li.is-active a { font-weight: 400; color: var(--sand); text-shadow: 0 2px 22px rgba(11, 19, 36, .75); }
+
