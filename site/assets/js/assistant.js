@@ -13,7 +13,7 @@
     fr: {
       title: "Raby",
       sub: "Assistante virtuelle · GoHUB",
-      launcher: "Je me présente",
+      launcher: "Moi c'est Raby — une question ?",
       open: "Ouvrir Raby, l’assistante virtuelle du cabinet",
       close: "Fermer",
       greeting: "<p><strong>Bonjour, je suis Raby, l’assistante virtuelle du cabinet.</strong></p><p>Je suis là pour vous guider : nos services, nos méthodes, le diagnostic flash, les délais, nos zones d’intervention et le contact. Je peux aussi vous orienter vers la bonne page.</p>",
@@ -33,7 +33,7 @@
     en: {
       title: "Executive Assistant",
       sub: "Virtual assistant · GoHUB",
-      launcher: "Meet me",
+      launcher: "I am Raby — any questions?",
       open: "Open GoHUB’s Virtual Executive Assistant",
       close: "Close",
       greeting: "<p><strong>Hello, I’m GoHUB’s Virtual Executive Assistant.</strong></p><p>I answer questions about our services, methods, flash diagnostic, timelines, coverage and contact. I can also point you to the right page.</p>",
@@ -359,7 +359,7 @@
     if (KB_READY) { if (done) done(); return; }
     KB_READY = true;
     var s = document.createElement("script");
-    s.src = new URL("assets/js/assistant-kb.js?v=6.12", ROOT).href;
+    s.src = new URL("assets/js/assistant-kb.js?v=6.13", ROOT).href;
     s.async = true;
     s.onload = function () { buildIndex(); if (done) done(); };
     s.onerror = function () { buildIndex(); if (done) done(); };
