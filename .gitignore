@@ -21,3 +21,8 @@ desktop.ini
 *.docx
 *.pdf
 
+
+# Catalogue imprimable (artefacts)
+_print/
+!site/assets/pdf/
+!site/assets/pdf/*.pdf
