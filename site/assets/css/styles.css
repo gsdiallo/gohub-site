@@ -2106,10 +2106,10 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 
 /* Assistante — placement definitif : a gauche, plus haut, label au-dessus */
 .gh-assistant {
-  left: 40px;
+  left: 20px;
   right: auto;
-  bottom: 26vh;
-  --gh-gap: 160px;
+  bottom: 24vh;
+  --gh-gap: 150px;
 }
 .gh-launcher__label {
   left: 0;
@@ -2376,11 +2376,11 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 
 /* Raby — figure affichee a 202 px, images en double definition */
 .gh-launcher { width: 168px; height: 202px; }
-.gh-launcher img { width: auto; height: 202px; max-width: 168px; }
+.gh-launcher img { width: auto; height: 178px; max-width: 168px; }
 .gh-launcher__label { left: 176px; bottom: 96px; }
 @media (max-width: 720px) {
   .gh-launcher { width: 138px; height: 166px; }
-  .gh-launcher img { height: 166px; max-width: 138px; }
+  .gh-launcher img { height: 146px; max-width: 138px; }
   .gh-launcher__label { left: 146px; bottom: 78px; }
 }
 
