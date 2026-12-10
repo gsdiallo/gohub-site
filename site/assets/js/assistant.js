@@ -897,8 +897,19 @@
     var pw = large ? Math.min(884, window.innerWidth - 48) : Math.min(392, window.innerWidth - 20);
     var ph = Math.min(large ? 664 : 620, dispo);
     panel.style.width = pw + "px";
-    var centrePan = (window.innerWidth - pw) / 2;
-    panel.style.left = clampNum(Math.round(centrePan), 12, Math.max(12, window.innerWidth - pw - 12)) + "px";
+    var vw = window.innerWidth;
+    var ecart = large ? 18 : 12;
+    var aDroite = r.right + ecart;
+    var aGauche = r.left - ecart - pw;
+    var left;
+    if (aDroite + pw <= vw - 12) {
+      left = aDroite;
+    } else if (aGauche >= 12) {
+      left = aGauche;
+    } else {
+      left = (vw - pw) / 2;
+    }
+    panel.style.left = clampNum(Math.round(left), 12, Math.max(12, vw - pw - 12)) + "px";
     panel.style.right = "auto";
     panel.style.height = ph + "px";
     var top;
