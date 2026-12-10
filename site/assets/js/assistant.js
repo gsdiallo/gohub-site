@@ -897,7 +897,8 @@
     var pw = large ? Math.min(884, window.innerWidth - 48) : Math.min(392, window.innerWidth - 20);
     var ph = Math.min(large ? 664 : 620, dispo);
     panel.style.width = pw + "px";
-    panel.style.left = clampNum(r.left, 12, Math.max(12, window.innerWidth - pw - 12)) + "px";
+    var centrePan = (window.innerWidth - pw) / 2;
+    panel.style.left = clampNum(Math.round(centrePan), 12, Math.max(12, window.innerWidth - pw - 12)) + "px";
     panel.style.right = "auto";
     panel.style.height = ph + "px";
     var top;
