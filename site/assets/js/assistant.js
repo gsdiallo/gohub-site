@@ -14,6 +14,8 @@
       title: "Raby",
       sub: "Assistante virtuelle · GoHUB",
       launcher: "Moi c'est Raby — une question ?",
+      intro: "Bonjour, je suis Raby, l’assistante virtuelle du Cabinet. Comment puis-je vous assister ?",
+      introCta: "Cliquer pour discuter",
       open: "Ouvrir Raby, l’assistante virtuelle du cabinet",
       close: "Fermer",
       greeting: "<p><strong>Bonjour, je suis Raby, l’assistante virtuelle du cabinet.</strong></p><p>Je suis là pour vous guider : nos services, nos méthodes, le diagnostic flash, les délais, nos zones d’intervention et le contact. Je peux aussi vous orienter vers la bonne page.</p>",
@@ -34,6 +36,8 @@
       title: "Executive Assistant",
       sub: "Virtual assistant · GoHUB",
       launcher: "I am Raby — any questions?",
+      intro: "Hello, I’m Raby, the Cabinet’s virtual assistant. How can I help you?",
+      introCta: "Click to chat",
       open: "Open GoHUB’s Virtual Executive Assistant",
       close: "Close",
       greeting: "<p><strong>Hello, I’m GoHUB’s Virtual Executive Assistant.</strong></p><p>I answer questions about our services, methods, flash diagnostic, timelines, coverage and contact. I can also point you to the right page.</p>",
@@ -622,11 +626,11 @@
   }
 
   var wrap = document.createElement("div");
-  wrap.className = "gh-assistant";
+  wrap.className = "gh-assistant is-waiting";
   wrap.innerHTML =
     '<button class="gh-launcher" type="button" aria-label="' + esc(T.open) + '" aria-expanded="false">' +
       '<img src="' + esc(ASSETS + "standing.webp" + AV) + '" alt="" width="92" height="120">' +
-      '<span class="gh-launcher__label">' + esc(T.launcher) + '</span>' +
+      '<span class="gh-launcher__label">' + esc(T.intro) + '<b>' + esc(T.introCta) + '</b></span>' +
     '</button>' +
     '<section class="gh-panel" role="dialog" aria-label="' + esc(T.title) + '" aria-modal="false" hidden>' +
       '<img class="gh-figure" src="' + esc(ASSETS + "standing.webp" + AV) + '" alt="" width="500" height="600" aria-hidden="true" decoding="async">' +
@@ -680,6 +684,8 @@
     setTimeout(settleFigure, 900);
   }
 
+  var INTRO_MS = Number(window.GOHUB_ASSISTANT_INTRO_MS) > 0 ? Number(window.GOHUB_ASSISTANT_INTRO_MS) : 9000;
+  var introTimer = null;
   var REST_MS = Number(window.GOHUB_ASSISTANT_REST_MS) > 0 ? Number(window.GOHUB_ASSISTANT_REST_MS) : 30000;
   var restTimer = null;
   var REST_LABEL = LANG === "en" ? " (resting)" : " (en veille)";
@@ -793,6 +799,8 @@
   }
 
   function open() {
+    clearTimeout(introTimer);
+    wrap.classList.remove("is-intro");
     wake();
     loadKB();
     setFigure("walking");
@@ -858,7 +866,17 @@
   document.addEventListener("mousemove", function () {
     if (launcher.classList.contains("is-resting")) wake();
   }, { passive: true });
-  scheduleRest();
+  setTimeout(function () {
+    wrap.classList.remove("is-waiting");
+    wrap.classList.add("is-intro");
+    setFigure("answering");
+    launcher.classList.add("is-greeting");
+    setTimeout(function () { launcher.classList.remove("is-greeting"); }, 900);
+    introTimer = setTimeout(function () {
+      if (!panel.classList.contains("is-open")) wrap.classList.remove("is-intro");
+    }, INTRO_MS);
+    scheduleRest();
+  }, 3000);
 
   /* Assistante deplacable : glisser-deposer, position memorisee, panneau qui suit */
   var POS_KEY = "gohub.assistant.pos";

@@ -2483,3 +2483,81 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .offers-dl a { color: var(--ochre-deep); font-weight: 600; border-bottom: 1px solid rgba(143,90,51,.35); padding-bottom: 1px }
 .offers-dl a:hover { border-bottom-color: var(--ochre-deep) }
 
+
+
+/* Raby — apparition après 3 s, bulle de dialogue près de la bouche, cliquable */
+.gh-assistant{
+  transition: opacity .45s ease, transform .45s ease;
+}
+.gh-assistant.is-waiting{
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px);
+}
+.gh-assistant.is-intro .gh-launcher__label{
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.gh-launcher__label{
+  left: 104px;
+  right: auto;
+  top: auto;
+  bottom: 52px;
+  width: max-content;
+  max-width: min(258px, calc(100vw - 140px));
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
+  cursor: pointer;
+  border-radius: 18px 18px 18px 5px;
+  font-size: .8rem;
+  padding: 11px 14px;
+  background: var(--sand, #F6F9FC);
+  color: var(--ink, #0F172A);
+  border: 1px solid rgba(15, 23, 42, .12);
+  box-shadow: 0 18px 38px rgba(3, 8, 20, .5);
+}
+.gh-launcher__label::after{
+  left: -9px;
+  bottom: 34px;
+  width: 14px;
+  height: 18px;
+  background: var(--sand, #F6F9FC);
+  clip-path: polygon(100% 0, 100% 100%, 0 62%);
+  -webkit-clip-path: polygon(100% 0, 100% 100%, 0 62%);
+}
+.gh-launcher.is-open .gh-launcher__label{
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+}
+@media (max-width: 720px){
+  .gh-launcher__label{
+    left: 84px;
+    bottom: 72px;
+    max-width: calc(100vw - 108px);
+    font-size: .73rem;
+    padding: 9px 11px;
+  }
+  .gh-launcher__label::after{
+    left: -8px;
+    bottom: 18px;
+    width: 12px;
+    height: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  .gh-assistant{ transition: none; }
+}
+
+/* Ligne d'action de la bulle d'accueil */
+.gh-launcher__label b{
+  display: block;
+  margin-top: 7px;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--ochre-deep, #9A6438);
+}
