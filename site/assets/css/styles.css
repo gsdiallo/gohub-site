@@ -2375,12 +2375,12 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 }
 
 /* Raby — figure affichee a 202 px, images en double definition */
-.gh-launcher { width: 168px; height: 202px; }
-.gh-launcher img { width: auto; height: 178px; max-width: 168px; }
+.gh-launcher { width: 210px; height: 252px; }
+.gh-launcher img { width: auto; height: 222px; max-width: 210px; }
 .gh-launcher__label { left: 176px; bottom: 96px; }
 @media (max-width: 720px) {
-  .gh-launcher { width: 138px; height: 166px; }
-  .gh-launcher img { height: 146px; max-width: 138px; }
+  .gh-launcher { width: 172px; height: 208px; }
+  .gh-launcher img { height: 182px; max-width: 172px; }
   .gh-launcher__label { left: 146px; bottom: 78px; }
 }
 
@@ -2501,12 +2501,12 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   pointer-events: auto;
 }
 .gh-launcher__label{
-  left: 104px;
+  left: 148px;
   right: auto;
   top: auto;
-  bottom: 52px;
+  bottom: 148px;
   width: max-content;
-  max-width: min(258px, calc(100vw - 140px));
+  max-width: min(258px, calc(100vw - 166px));
   white-space: normal;
   text-align: left;
   line-height: 1.35;
@@ -2521,7 +2521,7 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 }
 .gh-launcher__label::after{
   left: -9px;
-  bottom: 34px;
+  bottom: 26px;
   width: 14px;
   height: 18px;
   background: var(--sand, #F6F9FC);
@@ -2535,15 +2535,15 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 }
 @media (max-width: 720px){
   .gh-launcher__label{
-    left: 84px;
-    bottom: 72px;
-    max-width: calc(100vw - 108px);
+    left: 105px;
+    bottom: 90px;
+    max-width: calc(100vw - 134px);
     font-size: .73rem;
     padding: 9px 11px;
   }
   .gh-launcher__label::after{
     left: -8px;
-    bottom: 18px;
+    bottom: 22px;
     width: 12px;
     height: 16px;
   }
