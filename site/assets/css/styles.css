@@ -1916,7 +1916,7 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   position: fixed;
   left: 22px;
   right: auto;
-  bottom: 56px;
+  bottom: 96px;
   z-index: 90;
   font-family: var(--font-body, "Inter", system-ui, sans-serif);
   color: var(--ink, #0F172A);
@@ -1957,9 +1957,9 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   position: fixed;
   left: 22px;
   right: auto;
-  bottom: 204px;
+  bottom: 244px;
   width: min(392px, calc(100vw - 28px));
-  height: min(620px, calc(100vh - 194px));
+  height: min(620px, calc(100vh - 360px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2062,11 +2062,11 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .gh-note a { color: var(--ochre-deep, #9a6438); text-decoration: underline; }
 @media (max-width: 560px) {
   .gh-assistant { right: 12px; bottom: 12px; }
-  .gh-assistant { left: 14px; bottom: 24px; }
+  .gh-assistant { left: 14px; bottom: 28px; }
   .gh-launcher { width: 84px; height: 114px; }
   .gh-launcher img { width: 80px; height: 110px; }
   .gh-launcher__label { display: none; }
-  .gh-panel { right: 10px; left: 10px; bottom: 146px; width: auto; height: min(72vh, 560px); border-radius: 16px; }
+  .gh-panel { right: 10px; left: 10px; bottom: 150px; width: auto; height: min(72vh, 560px); border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gh-launcher, .gh-panel, .gh-launcher__label, .gh-dots i { transition: none; animation: none; }
