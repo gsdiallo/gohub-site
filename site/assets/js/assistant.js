@@ -1023,4 +1023,17 @@
       }
     }, 320);
   });
+  // --- Capsule : format complet dans la zone hero, medaillon seul au-dehors ---
+  var zoneHero = document.querySelector(".hero, .page-hero");
+  function majMini() {
+    var dansHero = false;
+    if (zoneHero) {
+      var rz = zoneHero.getBoundingClientRect();
+      dansHero = rz.bottom > window.innerHeight * 0.30 && rz.top < window.innerHeight;
+    }
+    wrap.classList.toggle("is-mini", !dansHero);
+  }
+  majMini();
+  window.addEventListener("scroll", majMini, { passive: true });
+  window.addEventListener("resize", majMini);
 })();

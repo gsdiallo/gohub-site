@@ -400,7 +400,6 @@ document.querySelectorAll(".team-modal").forEach(function (d) {
     if (!logo) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     logo.classList.add("is-bounce");
-    document.documentElement.classList.add("is-intro");
-    setTimeout(function () { logo.classList.remove("is-bounce"); document.documentElement.classList.remove("is-intro"); }, 1600);
+    setTimeout(function () { logo.classList.remove("is-bounce"); }, 1700);
   } catch (e) {}
 })();
