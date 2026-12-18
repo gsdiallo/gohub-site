@@ -445,6 +445,8 @@
      Les motifs sont ecrits sans accent (le texte est normalise avant le test),
      l'ordre va du plus precis au plus general. */
   var ROUTES = [
+    [/digit ?360|digit-360|go.?hub digit|presence digitale|creation de site|refonte de site|site (web|internet)|\bseo\b|referencement|visibilite|e-commerce|boutique en ligne|hebergement|maintenance du site|transformation digitale/, ["digit360"]],
+    [/\berp\b|\bcrm\b|outils? metier|logiciel|back.?office|progiciel|systeme d.information|base de donnees|espace membre|\bportail\b|digitalisation|automatisation/, ["erp-crm"]],
     [/preparer|preparer avant|avant le rendez|a apporter|que dois-je/, ["reunion-diagnostic"]],
     [/combien de temps|delai|duree|quand (aurai|repond)|sous combien|rapidite/, ["delais"]],
     [/\bprix\b|tarif|\bcoute\b|combien (ca )?coute|honoraire|devis|budget|\bcher\b|factur|montant/, ["prix", "facture-devis"]],
