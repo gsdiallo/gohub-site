@@ -403,3 +403,65 @@ document.querySelectorAll(".team-modal").forEach(function (d) {
     setTimeout(function () { logo.classList.remove("is-bounce"); }, 1700);
   } catch (e) {}
 })();
+
+
+/* --- Film de marque : hero 3D + cinema (v6.28) --- */
+(function () {
+  var film = document.querySelector("[data-film]");
+  var inline = document.querySelector("[data-film-inline]");
+  var modal = document.querySelector("[data-film-modal]");
+  var player = modal ? modal.querySelector("video") : null;
+  if (!film || !inline) return;
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  function tryPlay() {
+    if (reduce) return;
+    try { var p = inline.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  if (inline.readyState >= 2) tryPlay(); else inline.addEventListener("loadeddata", tryPlay, { once: true });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) tryPlay(); else try { inline.pause(); } catch (e) {}
+      });
+    }, { threshold: 0.15 }).observe(film);
+  }
+
+  if (!reduce) {
+    film.addEventListener("pointermove", function (ev) {
+      var r = film.getBoundingClientRect();
+      var x = (ev.clientX - r.left) / r.width - 0.5;
+      var y = (ev.clientY - r.top) / r.height - 0.5;
+      film.style.setProperty("--film-ry", (x * 16 - 6) + "deg");
+      film.style.setProperty("--film-rx", (-y * 12 + 2) + "deg");
+      film.classList.add("is-live");
+    });
+    film.addEventListener("pointerleave", function () {
+      film.classList.remove("is-live");
+      film.style.removeProperty("--film-ry");
+      film.style.removeProperty("--film-rx");
+    });
+  }
+
+  function openFilm() {
+    if (!modal || typeof modal.showModal !== "function") return;
+    try { inline.pause(); } catch (e) {}
+    modal.showModal();
+    try { player.currentTime = 0; } catch (e) {}
+    try { var p = player.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  function closeFilm() { if (modal && modal.open) modal.close(); }
+  document.querySelectorAll("[data-film-open]").forEach(function (btn) {
+    btn.addEventListener("click", openFilm);
+  });
+  if (modal) {
+    modal.querySelectorAll("[data-film-close]").forEach(function (b) { b.addEventListener("click", closeFilm); });
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeFilm(); });
+    modal.addEventListener("close", function () {
+      try { player.pause(); } catch (e) {}
+      tryPlay();
+    });
+  }
+})();
