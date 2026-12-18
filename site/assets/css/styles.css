@@ -3004,7 +3004,7 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .hero-film::before { content: ""; position: absolute; left: 4%; right: -6%; top: 18%; bottom: -14%; background: radial-gradient(60% 60% at 55% 55%, rgba(201, 134, 63, .30), rgba(201, 134, 63, 0) 70%); filter: blur(28px); z-index: -1; pointer-events: none; }
 .hero-film__stage { transform-style: preserve-3d; transform: rotateX(var(--film-rx, 2.5deg)) rotateY(var(--film-ry, -9deg)); transition: transform .55s cubic-bezier(.22, 1, .36, 1); will-change: transform; }
 .hero-film.is-live .hero-film__stage { transition: transform .1s linear; }
-.hero-film__screen { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #070d18; border: 1px solid rgba(246, 249, 252, .18); box-shadow: 0 44px 90px rgba(2, 8, 20, .7), 0 0 0 1px rgba(246, 249, 252, .04) inset; transform: translateZ(34px); }
+.hero-film__screen { cursor: pointer; position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #070d18; border: 1px solid rgba(246, 249, 252, .18); box-shadow: 0 44px 90px rgba(2, 8, 20, .7), 0 0 0 1px rgba(246, 249, 252, .04) inset; transform: translateZ(34px); }
 .hero-film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-film__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7, 13, 24, .38) 0%, rgba(7, 13, 24, 0) 26%, rgba(7, 13, 24, 0) 58%, rgba(7, 13, 24, .72) 100%); }
 .hero-film__badge { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 5px 11px; border-radius: 999px; background: rgba(7, 13, 24, .55); border: 1px solid rgba(246, 249, 252, .2); color: var(--sand); font-size: .62rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; backdrop-filter: blur(8px); pointer-events: none; }
@@ -3106,3 +3106,8 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
   .hero--full.is-flash .hero__bg { animation: none; }
   .gh-flash { display: none; }
 }
+
+/* Film : repli si <dialog> modal non supporte + carte cliquable (v6.32) */
+.film-modal[open] { position: fixed; inset: 0; margin: auto; z-index: 300; display: block; }
+.hero-film__play:hover { background: rgba(246, 249, 252, .14); }
+.hero-film__play:focus-visible { outline: 2px solid var(--sand); outline-offset: 3px; }

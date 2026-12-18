@@ -466,25 +466,64 @@ document.querySelectorAll(".team-modal").forEach(function (d) {
     });
   }
 
-  function openFilm() {
-    if (!modal || typeof modal.showModal !== "function") return;
-    try { inline.pause(); } catch (e) {}
-    modal.showModal();
-    try { player.currentTime = 0; } catch (e) {}
-    try { var p = player.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  // v6.32 : lecture fiabilisee (prechargement au survol, repli sans showModal, carte entiere cliquable)
+  var warmed = false;
+  function warmPlayer() {
+    if (warmed || !player) return;
+    warmed = true;
+    try { player.preload = "auto"; player.load(); } catch (e) {}
   }
-  function closeFilm() { if (modal && modal.open) modal.close(); }
+  film.addEventListener("pointerenter", warmPlayer);
+  film.addEventListener("focusin", warmPlayer);
+  film.addEventListener("touchstart", warmPlayer, { passive: true });
+
+  function startPlayer() {
+    if (!player) return;
+    try { if (player.readyState < 1) player.load(); } catch (e) {}
+    try { player.currentTime = 0; } catch (e) {}
+    var pr = null;
+    try { pr = player.play(); } catch (e) {}
+    if (pr && pr.catch) pr.catch(function () {
+      try { player.muted = true; var p2 = player.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e2) {}
+    });
+  }
+  function openFilm() {
+    if (!modal || modal.open) return;
+    try { inline.pause(); } catch (e) {}
+    if (typeof modal.showModal === "function") {
+      try { modal.showModal(); } catch (e) { modal.setAttribute("open", ""); document.documentElement.classList.add("film-open"); }
+    } else {
+      modal.setAttribute("open", "");
+      document.documentElement.classList.add("film-open");
+    }
+    startPlayer();
+  }
+  function closeFilm() {
+    if (!modal || !modal.open) return;
+    if (typeof modal.close === "function") modal.close();
+    else { modal.removeAttribute("open"); document.documentElement.classList.remove("film-open"); }
+  }
   document.querySelectorAll("[data-film-open]").forEach(function (btn) {
     btn.addEventListener("click", openFilm);
+  });
+  var screen = film.querySelector(".hero-film__screen");
+  if (screen) screen.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("[data-film-open]")) return;
+    openFilm();
   });
   if (modal) {
     modal.querySelectorAll("[data-film-close]").forEach(function (b) { b.addEventListener("click", closeFilm); });
     modal.addEventListener("click", function (e) { if (e.target === modal) closeFilm(); });
     modal.addEventListener("close", function () {
+      document.documentElement.classList.remove("film-open");
       try { player.pause(); } catch (e) {}
       tryPlay();
     });
+    modal.addEventListener("cancel", function () { document.documentElement.classList.remove("film-open"); });
   }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal && modal.open && typeof modal.showModal !== "function") closeFilm();
+  });
 })();
 
 
