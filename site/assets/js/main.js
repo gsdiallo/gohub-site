@@ -465,3 +465,27 @@ document.querySelectorAll(".team-modal").forEach(function (d) {
     });
   }
 })();
+
+
+/* --- Tableau des domaines : inclinaison 3D au pointeur (v6.29) --- */
+(function () {
+  var board = document.querySelector("[data-board]");
+  if (!board) return;
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (reduce) return;
+  if (window.matchMedia && window.matchMedia("(max-width: 960px)").matches) return;
+  board.addEventListener("pointermove", function (ev) {
+    var r = board.getBoundingClientRect();
+    var x = (ev.clientX - r.left) / r.width - 0.5;
+    var y = (ev.clientY - r.top) / r.height - 0.5;
+    board.style.setProperty("--b-ry", (x * 12 - 2) + "deg");
+    board.style.setProperty("--b-rx", (6 - y * 10) + "deg");
+    board.classList.add("is-live");
+  });
+  board.addEventListener("pointerleave", function () {
+    board.classList.remove("is-live");
+    board.style.removeProperty("--b-ry");
+    board.style.removeProperty("--b-rx");
+  });
+})();
