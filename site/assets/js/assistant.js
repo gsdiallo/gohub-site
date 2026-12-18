@@ -14,8 +14,8 @@
       title: "Raby",
       sub: "Assistante virtuelle · GoHUB",
       launcher: "Moi c'est Raby — une question ?",
-      intro: "Bonjour, je suis Raby, l’assistante virtuelle du Cabinet. Comment puis-je vous assister ?",
-      introCta: "Cliquer pour discuter",
+      intro: "Une question ?",
+      introCta: "Demandez à Raby",
       open: "Ouvrir Raby, l’assistante virtuelle du cabinet",
       close: "Fermer",
       greeting: "<p><strong>Bonjour, je suis Raby, l’assistante virtuelle du cabinet.</strong></p><p>Je suis là pour vous guider : nos services, nos méthodes, le diagnostic flash, les délais, nos zones d’intervention et le contact. Je peux aussi vous orienter vers la bonne page.</p>",
@@ -36,8 +36,8 @@
       title: "Executive Assistant",
       sub: "Virtual assistant · GoHUB",
       launcher: "I am Raby — any questions?",
-      intro: "Hello, I’m Raby, the Cabinet’s virtual assistant. How can I help you?",
-      introCta: "Click to chat",
+      intro: "A question?",
+      introCta: "Ask Raby",
       open: "Open GoHUB’s Virtual Executive Assistant",
       close: "Close",
       greeting: "<p><strong>Hello, I’m GoHUB’s Virtual Executive Assistant.</strong></p><p>I answer questions about our services, methods, flash diagnostic, timelines, coverage and contact. I can also point you to the right page.</p>",
@@ -630,7 +630,11 @@
   wrap.innerHTML =
     '<button class="gh-launcher" type="button" aria-label="' + esc(T.open) + '" aria-expanded="false">' +
       '<img src="' + esc(ASSETS + "standing.webp" + AV) + '" alt="" width="92" height="120">' +
-      '<span class="gh-launcher__label">' + esc(T.intro) + '<b>' + esc(T.introCta) + '</b></span>' +
+      '<span class="gh-launcher__label"><span class="gh-cap__kicker">' + esc(T.intro) + '</span>' +
+        '<b class="gh-cap__title">' + esc(T.introCta) + '</b></span>' +
+      '<span class="gh-cap__icon" aria-hidden="true">' +
+        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9 9 0 0 1-3.8-.8L3 20l1.1-4.5A8.3 8.3 0 0 1 12.5 3.2 8.4 8.4 0 0 1 21 11.5Z"/></svg>' +
+      '</span>' +
     '</button>' +
     '<section class="gh-panel" role="dialog" aria-label="' + esc(T.title) + '" aria-modal="false" hidden>' +
       '<img class="gh-figure" src="' + esc(ASSETS + "standing.webp" + AV) + '" alt="" width="500" height="600" aria-hidden="true" decoding="async">' +
@@ -1001,4 +1005,22 @@
     try { saved = JSON.parse(localStorage.getItem(POS_KEY) || "null"); } catch (e) { saved = null; }
     if (saved && typeof saved.x === "number" && typeof saved.y === "number") place(saved.x, saved.y, false);
   })();
+
+  // --- Bande d'accueil : les puces ouvrent Raby et posent la question ---
+  document.addEventListener("click", function (e) {
+    var cible = e.target && e.target.closest ? e.target.closest("[data-raby-ask]") : null;
+    if (!cible) return;
+    e.preventDefault();
+    var q = cible.getAttribute("data-raby-ask") || "";
+    open();
+    setTimeout(function () {
+      if (q) {
+        input.value = q;
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      } else {
+        try { input.focus(); } catch (err) {}
+      }
+    }, 320);
+  });
 })();

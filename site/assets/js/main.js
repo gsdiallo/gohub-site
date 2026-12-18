@@ -390,3 +390,17 @@ document.querySelectorAll(".team-modal").forEach(function (d) {
     document.head.appendChild(s);
   } catch (e) {}
 })();
+
+// Logo qui rebondit a l'ouverture, une seule fois par session
+(function () {
+  try {
+    if (sessionStorage.getItem("gh-logo-bounce")) return;
+    sessionStorage.setItem("gh-logo-bounce", "1");
+    var logo = document.querySelector(".brand__logo");
+    if (!logo) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    logo.classList.add("is-bounce");
+    document.documentElement.classList.add("is-intro");
+    setTimeout(function () { logo.classList.remove("is-bounce"); document.documentElement.classList.remove("is-intro"); }, 1600);
+  } catch (e) {}
+})();
