@@ -404,6 +404,27 @@ document.querySelectorAll(".team-modal").forEach(function (d) {
   } catch (e) {}
 })();
 
+// Flash lumineux a l'ouverture de l'accueil, une seule fois par session (v6.31)
+(function () {
+  try {
+    var hero = document.querySelector(".hero--full");
+    if (!hero || !hero.querySelector(".hero__bg")) return;
+    if (sessionStorage.getItem("gh-hero-flash")) return;
+    sessionStorage.setItem("gh-hero-flash", "1");
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var veil = document.createElement("div");
+    veil.className = "gh-flash";
+    veil.setAttribute("aria-hidden", "true");
+    document.body.appendChild(veil);
+    hero.classList.add("is-flash");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { veil.classList.add("is-on"); });
+    });
+    setTimeout(function () { hero.classList.remove("is-flash"); }, 1600);
+    setTimeout(function () { if (veil.parentNode) veil.parentNode.removeChild(veil); }, 1500);
+  } catch (e) {}
+})();
+
 
 /* --- Film de marque : hero 3D + cinema (v6.28) --- */
 (function () {
