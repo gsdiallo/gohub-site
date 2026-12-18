@@ -363,7 +363,7 @@
     if (KB_READY) { if (done) done(); return; }
     KB_READY = true;
     var s = document.createElement("script");
-    s.src = new URL("assets/js/assistant-kb.js?v=6.13", ROOT).href;
+    s.src = new URL("assets/js/assistant-kb.js?v=6.34", ROOT).href;
     s.async = true;
     s.onload = function () { buildIndex(); if (done) done(); };
     s.onerror = function () { buildIndex(); if (done) done(); };
