@@ -2432,7 +2432,7 @@ a.method-card:hover .link-arrow { color: var(--ochre-deep); }
 .oprice span { display: block; font-weight: 400; color: var(--muted); font-size: .72rem; letter-spacing: .04em }
 .offers-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; color: var(--muted); font-size: .86rem }
 .offers-note .icon { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; color: var(--navy-soft) }
-.offer-flags { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 36px }
+.offer-flags { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); margin-top: 36px }
 .offer-flag { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 30px 28px }
 .offer-flag__top { border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 16px }
 .offer-flag h3 { font-family: var(--font-display); font-size: 1.5rem; margin: 6px 0 4px }
